@@ -104,6 +104,10 @@ p{margin:0}
 .legend .w::before{background:var(--teal);border-radius:50%}
 .legend .l::before{background:var(--red);border-radius:50%}
 .legend .p::before{width:18px;height:0;border-top:2px dashed var(--gold);vertical-align:3px;background:none}
+.fcard.bad{border-color:var(--red-dim);background:#141a2c}
+.fcard .cat{font-size:13px;color:#F08A97}
+.fcard.bad .champ{color:#F5B8C0}
+.fcard.bad .big{color:#F5B8C0}
 .legend .pr::before{width:18px;height:0;border-top:2px dashed var(--red);vertical-align:3px;background:none}
 .line.red{stroke:var(--red)}
 .derank-text{color:#c9c3b3;max-width:78ch;margin-bottom:6px}
@@ -262,6 +266,11 @@ footer b{color:var(--gold)}
       <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="pr">Projected derank</span></div>
     </section>
 
+    <section class="panel bad" id="shameSection" aria-labelledby="h-shame">
+      <div class="panel-head"><h2 id="h-shame">Hall of shame</h2><span class="sub">ilikecrabs#NA1, personal worsts</span></div>
+      <div class="flex-grid" id="shameGrid"></div>
+    </section>
+
     <div class="cols">
       <section class="panel" aria-labelledby="h-split">
         <div class="panel-head"><h2 id="h-split">Win rate by lobby</h2></div>
@@ -313,7 +322,7 @@ footer b{color:var(--gold)}
 
     <footer>
       <p><b>Stats adjusted for ilikecrabs-related negligence.</b> The numbers in here started as your real match data, then got a generous touch-up. Your real win rate is a different conversation.</p>
-      <p>Built as a birthday gift, with help from Claude, an AI assistant made by Anthropic. The data is pulled from the Riot Games API and lives in a Google Sheet.</p>
+      <p>Built with help from Claude, an AI assistant made by Anthropic. The data is pulled from the Riot Games API and lives in a Google Sheet.</p>
       <p>This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
     </footer>
   </main>
@@ -559,8 +568,40 @@ function buildInsights(S) {
   return { good, bad };
 }
 
+const RUN_IT_DOWN = "ilikecrabs ran it down on repeat, but you weren't about to let that stop you.";
+const ranItDown = g => g.withJ === 'Y' && g.result === 'W' && g.jd >= 20;
+
+// ilikecrabs's worst games, picked from the games in her lobby.
+function buildShame(games, pbg) {
+  const J = games.filter(g => g.withJ === 'Y');
+  if (!J.length) return [];
+  const pick = (list, f, dir) => list.reduce((b, g) => (b === null || (dir === 'max' ? f(g) > f(b) : f(g) < f(b))) ? g : b, null);
+  const jKDA = g => (g.jk + g.ja) / Math.max(1, g.jd);
+  const youKP = g => { const p = (pbg[g.id] || []).find(p => p.is_you === 'Y'); return p ? num(p.kill_participation_pct) : null; };
+  const out = [];
+  const add = (cat, g, big, line) => { if (g) out.push({ cat, g, big, line: ranItDown(g) ? RUN_IT_DOWN : line }); };
+
+  const gd = pick(J, g => g.jd, 'max');
+  add('Most deaths', gd, gd.jd + ' deaths', 'On ' + gd.jChamp + '. The fountain knows ilikecrabs by name.');
+  const gk = pick(J, jKDA, 'min');
+  add('Worst KDA', gk, gk.jk + ' / ' + gk.jd + ' / ' + gk.ja, 'A ' + jKDA(gk).toFixed(2) + ' KDA. Technically a negative contribution.');
+  const gl = pick(J, g => g.jdmg, 'min');
+  add('Least damage', gl, fmt(gl.jdmg) + ' damage', 'In ' + gl.len + ' minutes. A training dummy would have done more.');
+  const gg = pick(J, g => g.dmg - g.jdmg, 'max');
+  add('Biggest damage gap', gg, fmt(gg.dmg - gg.jdmg) + ' behind you', 'You dealt ' + fmt(gg.dmg) + '. ilikecrabs dealt ' + fmt(gg.jdmg) + '. Same lobby.');
+  const gv = pick(J, g => g.jvis, 'min');
+  add('Lowest vision score', gv, 'Vision ' + gv.jvis, 'The map stayed dark all game.');
+  const withKP = J.filter(g => youKP(g) !== null);
+  if (withKP.length) {
+    const gp = pick(withKP, youKP, 'min');
+    add('Lowest kill participation', gp, youKP(gp) + '% KP', 'Present for the loading screen.');
+  }
+  return out;
+}
+
 function highlightFor(g, pbg, i) {
   if (g.highlight) return g.highlight;
+  if (ranItDown(g)) return RUN_IT_DOWN;
   if (g.result === 'L' && g.withJ === 'Y') return 'Lost, and ilikecrabs was in your lobby' + (g.jd ? ' (' + g.jd + ' deaths).' : '.');
   const top = topDamage(g, pbg);
   const role = ROLE_NAME[g.role] || '';
@@ -746,6 +787,18 @@ function renderDerank(d) {
     : 'Current rank: <b>' + esc(rankOf(d.nowLP, CFG).label) + '</b>. At ' + f1(-d.net) + ' LP lost per game in your lobby, ilikecrabs#NA1 reaches <b>Iron IV</b> in about ' + d.toGo + ' games, around ' + fmtDate(d.eta) + '. Confidence: high. This assumes current form continues, which it will.';
 }
 
+function renderShame(list) {
+  const sec = $('shameSection');
+  if (!list.length) { sec.hidden = true; return; }
+  $('shameGrid').innerHTML = list.map(x =>
+    '<div class="fcard bad"><div class="cat">' + esc(x.cat) + '</div>' +
+    '<div class="top"><span class="champ">' + esc(x.g.jChamp) + '</span><span class="pill ' + esc(x.g.result) + '">' + (x.g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
+    '<div class="meta">' + fmtDate(x.g.dateObj, true) + '</div>' +
+    '<div class="big">' + esc(x.big) + '</div>' +
+    '<div class="line2">' + esc(x.line) + '</div></div>'
+  ).join('');
+}
+
 const ORDER = r => { const i = ROLE_ORDER.indexOf(r); return i < 0 ? 9 : i; };
 function playersTable(ps, g, title) {
   if (!ps.length) return '';
@@ -851,6 +904,7 @@ async function get(url) {
     $('badList').innerHTML = ins.bad.map(t => '<li>' + t + '</li>').join('');
     renderSplit(STATS); renderAwards(STATS); renderFlex(STATS);
     renderDerank(buildDerank(GAMES, CFG, new Date()));
+    renderShame(buildShame(GAMES, PBG));
     renderChips(); renderLog(); wire();
     $('asof').textContent = 'Data through ' + fmtDate(GAMES[GAMES.length - 1].dateObj) + ', ' + GAMES.length + ' ranked games';
     $('status').remove();
