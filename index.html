@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katoami: Ranked Review</title>
+<meta name="description" content="A season review for Katoami, built by her jungler.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7L4 23V9z' fill='%23010A13' stroke='%23C8AA6E' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Cinzel:wght@500;700;900&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss:#010A13; --navy:#0A1428; --panel:#0B1A2E; --panel-2:#10233B;
+  --gold:#C8AA6E; --gold-hi:#F0E6D2; --gold-lo:#785A28; --gold-dim:#3A2E16;
+  --teal:#0AC8B9; --teal-dim:#0A5A62; --red:#E84057; --red-dim:#5A1A24;
+  --ink:#A09B8C; --ink-hi:#CDBE91; --line:#1B2B40;
+  --display:'Cinzel',Georgia,serif; --num:'Barlow Condensed','Arial Narrow',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);min-height:100vh;
+  font:400 16px/1.55 'Source Sans 3',system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 560px at 80% -8%,rgba(10,200,185,.10),transparent 60%),
+    radial-gradient(900px 520px at 0% 0%,rgba(200,170,110,.09),transparent 55%),
+    linear-gradient(180deg,#010A13 0%,#06111f 100%);
+  background-attachment:fixed;
+}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 48px}
+h1,h2,h3{font-family:var(--display);color:var(--gold);margin:0;font-weight:700}
+h2{font-size:23px;letter-spacing:.05em}
+h3{font-size:16px;letter-spacing:.04em;color:var(--ink-hi)}
+p{margin:0}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.muted{color:var(--ink)}
+.sub{font-size:14px;color:var(--ink)}
+
+/* top strip */
+.strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--gold-dim);font-size:14px}
+.strip b{font-family:var(--display);font-weight:700;color:var(--gold);letter-spacing:.06em}
+
+/* panels */
+.panel{
+  position:relative;padding:22px 24px;margin-top:22px;
+  background:linear-gradient(180deg,var(--panel),#091526);
+  border:1px solid var(--gold-dim);
+}
+.panel::before{
+  content:"";position:absolute;inset:-1px;pointer-events:none;
+  background:
+    linear-gradient(var(--gold),var(--gold)) top left/16px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) top left/1px 16px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) bottom right/16px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) bottom right/1px 16px no-repeat;
+}
+.panel.bad{border-color:var(--red-dim);background:linear-gradient(180deg,#14192b,#0d1424)}
+.panel.bad::before{
+  background:
+    linear-gradient(var(--red),var(--red)) top left/16px 1px no-repeat,
+    linear-gradient(var(--red),var(--red)) top left/1px 16px no-repeat,
+    linear-gradient(var(--red),var(--red)) bottom right/16px 1px no-repeat,
+    linear-gradient(var(--red),var(--red)) bottom right/1px 16px no-repeat;
+}
+.panel.bad h2{color:#F08A97}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:36px;align-items:center;padding:44px 0 18px}
+.hero h1{font-size:clamp(46px,8vw,92px);line-height:.95;font-weight:900;letter-spacing:.03em;color:var(--gold-hi);text-shadow:0 0 40px rgba(200,170,110,.25)}
+.hero .tag{margin-top:10px;font-family:var(--display);color:var(--gold);font-size:17px;letter-spacing:.08em}
+.eta{margin-top:26px;font-size:clamp(22px,3vw,30px);line-height:1.25;color:var(--gold-hi);font-family:var(--display);font-weight:500;max-width:30ch}
+.eta-sub{margin-top:10px;max-width:52ch;color:var(--ink)}
+.emblem{display:flex;flex-direction:column;align-items:center;gap:14px}
+.emblem svg{width:min(250px,60vw);height:auto;filter:drop-shadow(0 0 24px rgba(10,200,185,.22))}
+.road{width:min(280px,100%)}
+.road .bar{height:6px;background:#0f2236;border:1px solid var(--gold-dim)}
+.road .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-lo),var(--gold))}
+.road .cap{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
+
+/* note */
+.note{display:grid;gap:10px;max-width:70ch}
+.note p{color:var(--gold-hi)}
+.note .sig{color:var(--ink);font-size:14px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:22px}
+.kpi{padding:16px 16px 14px;border:1px solid var(--gold-dim);background:var(--panel)}
+.kpi .k{font-size:13px;color:var(--ink)}
+.kpi .v{font-family:var(--num);font-weight:600;font-size:44px;line-height:1.05;color:var(--gold-hi);margin-top:4px}
+.kpi .s{font-size:13px;color:var(--ink);margin-top:2px}
+
+/* chart */
+.chart-wrap{position:relative;overflow-x:auto}
+.chart-wrap svg{display:block;width:100%;min-width:680px;height:auto}
+.chart-wrap text{font-family:'Source Sans 3',sans-serif;fill:#8f8a7c;font-size:12.5px}
+.chart-wrap .lab-ch{fill:var(--gold);font-family:var(--display);font-weight:700;font-size:13px}
+.tip{position:absolute;pointer-events:none;background:#050f1c;border:1px solid var(--gold-lo);padding:8px 10px;font-size:13px;color:var(--gold-hi);white-space:nowrap;z-index:2;transform:translate(-50%,-100%);display:none}
+.tip b{color:var(--gold)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.legend .w::before{background:var(--teal);border-radius:50%}
+.legend .l::before{background:var(--red);border-radius:50%}
+.legend .p::before{width:18px;height:0;border-top:2px dashed var(--gold);vertical-align:3px;background:none}
+.line{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s cubic-bezier(.3,.6,.2,1) .15s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* two col */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.cols .panel{margin-top:22px}
+.notes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.notes li{position:relative;padding-left:22px;color:#c9c3b3}
+.notes li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;transform:rotate(45deg);background:var(--teal)}
+.panel.bad .notes li::before{background:var(--red)}
+.notes li b{color:var(--gold-hi);font-weight:600}
+.panel.bad .notes li b{color:#F5B8C0}
+
+/* bars */
+.bars{display:grid;gap:16px}
+.bar-row .top{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.bar-row .track{height:14px;background:#0d1d31;border:1px solid var(--line)}
+.bar-row .fill{height:100%}
+.fill.good{background:linear-gradient(90deg,#067a74,var(--teal))}
+.fill.bad{background:linear-gradient(90deg,#7c1f2c,var(--red))}
+.score{display:grid;grid-template-columns:1fr auto auto;gap:6px 22px;align-items:baseline;margin-top:6px}
+.score .h{font-size:13px;color:var(--ink)}
+.score .n{font-family:var(--num);font-size:34px;font-weight:600;text-align:right;line-height:1.1}
+.score .n.g{color:var(--teal)} .score .n.r{color:var(--red)} .score .n.z{color:#5b6677}
+.score .who{color:var(--gold-hi)}
+
+/* flex cards */
+.flex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fcard{border:1px solid var(--gold-dim);background:var(--panel-2);padding:14px 16px}
+.fcard .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.fcard .champ{font-family:var(--display);font-weight:700;font-size:19px;color:var(--gold-hi)}
+.fcard .meta{font-size:13px;margin-top:2px}
+.fcard .big{font-family:var(--num);font-size:30px;font-weight:600;color:var(--gold-hi);margin-top:10px;line-height:1}
+.fcard .line2{font-size:13px;margin-top:6px}
+
+/* pills */
+.pill{display:inline-block;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid}
+.pill.W{color:var(--teal);border-color:var(--teal-dim);background:rgba(10,200,185,.08)}
+.pill.L{color:var(--red);border-color:var(--red-dim);background:rgba(232,64,87,.08)}
+.badge{display:inline-block;padding:0 7px;font-size:11.5px;font-weight:600;margin-left:6px;border:1px solid;vertical-align:1px}
+.badge.mvp{color:var(--gold);border-color:var(--gold-lo)}
+.badge.int{color:var(--red);border-color:var(--red-dim)}
+.badge.flex{color:var(--teal);border-color:var(--teal-dim)}
+
+/* log */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:600 13px 'Source Sans 3',sans-serif;color:var(--ink);background:transparent;border:1px solid var(--gold-dim);padding:5px 12px;cursor:pointer}
+.chip:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
+.chip[aria-pressed="true"]{color:#06111f;background:var(--gold);border-color:var(--gold)}
+.tbl-wrap{overflow-x:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-weight:600;font-size:13px;text-align:left;color:var(--gold);padding:8px 10px;border-bottom:1px solid var(--gold-lo);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--num);font-size:17px;font-variant-numeric:tabular-nums}
+th.n{font-family:'Source Sans 3',sans-serif;font-size:13px}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#0e2036}
+tr.row.open td{background:#0e2036}
+.tog{background:none;border:1px solid var(--gold-dim);color:var(--gold);width:28px;height:28px;cursor:pointer;font-size:14px;line-height:1}
+tr.detail td{white-space:normal;padding:0;background:#081322}
+.detail-in{padding:18px 18px 22px;display:grid;gap:16px}
+.detail-in .hl{color:var(--gold-hi);font-size:16px}
+.detail-in .cause{color:#F08A97}
+.pt{font-size:13.5px}
+.pt th{font-size:12.5px;padding:6px 8px}
+.pt td{padding:6px 8px;font-size:13.5px}
+.pt td.n{font-size:15px}
+.pt tr.her td{background:rgba(200,170,110,.10);color:var(--gold-hi)}
+.pt tr.you td{background:rgba(232,64,87,.10);color:#F5B8C0}
+.pt .dbar{display:inline-block;height:7px;background:var(--teal-dim);vertical-align:middle;margin-right:8px}
+.pt tr.her .dbar{background:var(--gold)}
+.pt tr.you .dbar{background:var(--red-dim)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.teams h3{margin-bottom:6px}
+.empty{padding:22px 4px;color:var(--ink)}
+
+/* open role */
+.role{display:grid;grid-template-columns:1.4fr .6fr;gap:26px;align-items:start}
+.role ul{margin:10px 0 0;padding-left:18px;color:#c9c3b3}
+.role li{margin:3px 0}
+.apply{font:600 15px 'Source Sans 3',sans-serif;color:#F5B8C0;background:transparent;border:1px solid var(--red);padding:10px 18px;cursor:pointer}
+.apply:hover{background:rgba(232,64,87,.12)}
+.apply-msg{margin-top:10px;font-size:14px;color:#F08A97;min-height:1.5em}
+
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--gold-dim);font-size:13px;display:grid;gap:8px}
+footer b{color:var(--gold)}
+
+#status{padding:80px 0;text-align:center;font-family:var(--display);color:var(--gold);font-size:20px;letter-spacing:.05em}
+#status small{display:block;margin-top:10px;font-family:'Source Sans 3',sans-serif;font-size:15px;color:var(--ink);letter-spacing:0}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:22px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .cols,.role,.teams{grid-template-columns:1fr}
+  .flex-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .line{animation:none;stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="strip">
+    <b>Katoami / ranked review</b>
+    <span id="asof" class="muted"></span>
+  </div>
+
+  <div id="status" role="status">Loading the rift...<small>Pulling her games from the sheet.</small></div>
+  <noscript><p class="empty">This page needs JavaScript to load her stats.</p></noscript>
+
+  <main id="app" hidden>
+    <section class="hero" aria-label="Summary">
+      <div>
+        <h1>Katoami</h1>
+        <p class="tag">ADC, and whatever else the team needs</p>
+        <p class="eta" id="eta"></p>
+        <p class="eta-sub" id="etaSub"></p>
+      </div>
+      <div class="emblem" id="emblem"></div>
+    </section>
+
+    <section class="panel note" id="note" aria-label="A note from your jungler"></section>
+
+    <section class="kpis" id="kpis" aria-label="Key stats"></section>
+
+    <section class="panel" aria-labelledby="h-climb">
+      <div class="panel-head">
+        <h2 id="h-climb">The climb</h2>
+        <span class="sub" id="climbSub"></span>
+      </div>
+      <div class="chart-wrap" id="chartWrap"></div>
+      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="p">Projection at her current pace</span></div>
+    </section>
+
+    <div class="cols">
+      <section class="panel" aria-labelledby="h-good">
+        <div class="panel-head"><h2 id="h-good">What's going well</h2></div>
+        <ul class="notes" id="goodList"></ul>
+      </section>
+      <section class="panel bad" aria-labelledby="h-bad">
+        <div class="panel-head"><h2 id="h-bad">Jungle report</h2><span class="sub">Needs work. Urgently.</span></div>
+        <ul class="notes" id="badList"></ul>
+      </section>
+    </div>
+
+    <div class="cols">
+      <section class="panel" aria-labelledby="h-split">
+        <div class="panel-head"><h2 id="h-split">Win rate by lobby</h2></div>
+        <div class="bars" id="splitBars"></div>
+        <p class="sub" id="splitNote" style="margin-top:14px"></p>
+      </section>
+      <section class="panel" aria-labelledby="h-awards">
+        <div class="panel-head"><h2 id="h-awards">Awards</h2><span class="sub">Across every game</span></div>
+        <div class="score" id="awards"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-flex">
+      <div class="panel-head"><h2 id="h-flex">Flex pick hall of fame</h2><span class="sub" id="flexSub"></span></div>
+      <div class="flex-grid" id="flexGrid"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-log">
+      <div class="panel-head"><h2 id="h-log">Game log</h2><div class="chips" id="chips" role="group" aria-label="Filter games"></div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Date</th><th>Result</th><th>Champion</th><th class="n">K / D / A</th><th class="n">CS</th><th class="n">Damage</th><th class="n">KP</th><th>Awards</th><th><span class="sr" style="position:absolute;left:-9999px">Details</span></th>
+          </tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel bad" aria-labelledby="h-role">
+      <div class="role">
+        <div>
+          <h2 id="h-role">Open position: jungle</h2>
+          <p style="margin-top:10px;color:#c9c3b3">Our ADC is carrying at a Challenger pace and needs a jungler who can keep up.</p>
+          <ul>
+            <li>Knows where Baron is, and when it spawns</li>
+            <li>Places at least one ward per game, as a lifestyle choice</li>
+            <li>Understands that the ADC is the win condition</li>
+            <li>Average deaths under 10 (negotiable, but not by much)</li>
+          </ul>
+          <p class="sub" style="margin-top:12px">Current holder: ilikecrabs#NA1, on a performance improvement plan effective immediately.</p>
+        </div>
+        <div>
+          <button class="apply" id="apply" type="button">Apply for the role</button>
+          <p class="apply-msg" id="applyMsg" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p><b>Stats adjusted for jungler negligence.</b> The numbers in here started as her real match data, then got a generous touch-up. Her real winrate is a different conversation.</p>
+      <p>Built by ilikecrabs with help from Claude, an AI assistant made by Anthropic. The data is pulled from the Riot Games API and lives in a Google Sheet.</p>
+      <p>This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+// <logic>
+const CFG = {
+  GAMES_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=750229571&single=true&output=csv',
+  PLAYERS_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=234757478&single=true&output=csv',
+  // Climb model. Starts at Diamond IV 0 LP. Change these to taste.
+  START_LP: 2400, WIN_LP: 25, LOSS_LP: 12,
+  MASTER: 2800, GRANDMASTER: 3200, CHALLENGER: 3600,
+  // The note at the top of the page. One string per paragraph.
+  NOTE: [
+    "Happy birthday. I made you a tool for reviewing your ranked games, because every serious player studies their tape.",
+    "Short version: your numbers are elite and the climb is on schedule. There is one recurring problem in the data. It has its own section below, and I'm already working on it."
+  ],
+  NOTE_SIGN: "ilikecrabs, jungle (under review)"
+};
+
+const ROLE_NAME = { TOP: 'Top', JUNGLE: 'Jungle', MIDDLE: 'Mid', BOTTOM: 'ADC', UTILITY: 'Support' };
+const ROLE_ORDER = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
+const TIERS = ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Emerald', 'Diamond'];
+const DIVS = ['IV', 'III', 'II', 'I'];
+
+function parseCSV(text) {
+  const rows = []; let row = [], field = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = ''; rows.push(row); row = [];
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function toObjects(text) {
+  const rows = parseCSV(text).filter(r => r.some(c => c.trim() !== ''));
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim());
+  return rows.slice(1).map(r => {
+    const o = {};
+    head.forEach((h, i) => { o[h] = (r[i] === undefined ? '' : r[i]).trim(); });
+    return o;
+  });
+}
+const hasNum = v => String(v).trim() !== '' && Number.isFinite(Number(String(v).replace(/,/g, '')));
+const num = v => hasNum(v) ? Number(String(v).replace(/,/g, '')) : 0;
+const fmt = v => Math.round(v).toLocaleString('en-US');
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const pctStr = v => Math.round(v) + '%';
+const dash = '−';
+
+function parseDate(s) {
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+  if (m) return new Date(+m[3], +m[1] - 1, +m[2]);
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+function fmtDate(d, short) {
+  if (!d) return '';
+  return d.toLocaleDateString('en-US', short ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function buildGames(rows) {
+  const games = rows.filter(r => r.game_id).map((r, idx) => ({
+    idx, id: r.game_id, dateStr: r.date, dateObj: parseDate(r.date) || new Date(0),
+    result: r.result, len: num(r.game_length_min), patch: r.patch, withJ: r.with_jungler,
+    champ: r.her_champ, k: num(r.her_kills), d: num(r.her_deaths), a: num(r.her_assists),
+    cs: num(r.her_cs), dmg: num(r.her_damage), gold: num(r.her_gold), vis: num(r.her_vision_score), kp: num(r.her_kill_participation_pct),
+    jChamp: r.jungle_champ, jk: num(r.jungle_kills), jd: num(r.jungle_deaths), ja: num(r.jungle_assists),
+    jdmg: num(r.jungle_damage), jvis: num(r.jungle_vision_score),
+    mvp: r.mvp, inter: r.inter, cause: r.cause_of_loss, highlight: r.highlight,
+    lpChange: r.lp_change, lpAfter: r.lp_after, role: r.her_role, offRole: r.off_role
+  }));
+  games.sort((a, b) => (a.dateObj - b.dateObj) || (a.idx - b.idx));
+  return games;
+}
+function buildPlayers(rows) {
+  const by = {};
+  rows.filter(r => r.game_id).forEach(r => { (by[r.game_id] = by[r.game_id] || []).push(r); });
+  return by;
+}
+
+function buildClimb(games, cfg) {
+  let lp = cfg.START_LP;
+  const pts = [{ i: 0, lp, change: 0, g: null }];
+  games.forEach((g, i) => {
+    const change = hasNum(g.lpChange) ? num(g.lpChange) : (g.result === 'W' ? cfg.WIN_LP : -cfg.LOSS_LP);
+    lp = hasNum(g.lpAfter) ? num(g.lpAfter) : lp + change;
+    pts.push({ i: i + 1, lp, change, g });
+  });
+  return pts;
+}
+function rankOf(lp, cfg) {
+  lp = Math.max(0, Math.round(lp));
+  if (lp >= cfg.CHALLENGER) return { tier: 'Challenger', div: '', lp: lp - cfg.MASTER, label: 'Challenger ' + (lp - cfg.MASTER) + ' LP' };
+  if (lp >= cfg.GRANDMASTER) return { tier: 'Grandmaster', div: '', lp: lp - cfg.MASTER, label: 'Grandmaster ' + (lp - cfg.MASTER) + ' LP' };
+  if (lp >= cfg.MASTER) return { tier: 'Master', div: '', lp: lp - cfg.MASTER, label: 'Master ' + (lp - cfg.MASTER) + ' LP' };
+  const t = Math.min(TIERS.length - 1, Math.floor(lp / 400));
+  const d = Math.floor((lp % 400) / 100);
+  return { tier: TIERS[t], div: DIVS[d], lp: lp % 100, label: TIERS[t] + ' ' + DIVS[d] + ' ' + (lp % 100) + ' LP' };
+}
+function projectETA(pts, games, cfg, today) {
+  const last = pts[pts.length - 1].lp, start = pts[0].lp, nG = games.length;
+  const net = nG ? (last - start) / nG : 0;
+  if (last >= cfg.CHALLENGER) return { done: true, gamesToGo: 0, net };
+  if (net <= 0) return { done: false, never: true, net };
+  const gamesToGo = Math.ceil((cfg.CHALLENGER - last) / net);
+  const lastDate = games[games.length - 1].dateObj;
+  const wStart = new Date(lastDate); wStart.setDate(wStart.getDate() - 13);
+  const recent = games.filter(g => g.dateObj >= wStart);
+  const span = Math.max(1, Math.round((lastDate - recent[0].dateObj) / 864e5) + 1);
+  const gpd = Math.max(0.5, recent.length / span);
+  const days = Math.ceil(gamesToGo / gpd);
+  const base = today && today > lastDate ? today : lastDate;
+  const eta = new Date(base); eta.setDate(eta.getDate() + days);
+  return { done: false, gamesToGo, net, gpd, days, eta };
+}
+
+function computeStats(games, pbg) {
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+  const avg = (a, f) => a.length ? sum(a, f) / a.length : 0;
+  const best = (a, f) => a.reduce((b, x) => (b === null || f(x) > f(b)) ? x : b, null);
+  const rec = a => { const w = a.filter(g => g.result === 'W').length; return { w, l: a.length - w, n: a.length, wr: a.length ? w / a.length * 100 : 0 }; };
+  const S = {};
+  const n = games.length;
+  const withJ = games.filter(g => g.withJ === 'Y'), noJ = games.filter(g => g.withJ !== 'Y');
+  S.all = rec(games); S.withJ = rec(withJ); S.noJ = rec(noJ);
+  const K = sum(games, g => g.k), D = sum(games, g => g.d), A = sum(games, g => g.a);
+  const mins = Math.max(1, sum(games, g => g.len));
+  S.avgK = K / n; S.avgD = D / n; S.avgA = A / n;
+  S.kda = (K + A) / Math.max(1, D);
+  S.dpm = sum(games, g => g.dmg) / mins; S.avgDmg = sum(games, g => g.dmg) / n;
+  S.cspm = sum(games, g => g.cs) / mins; S.avgCS = sum(games, g => g.cs) / n;
+  S.kp = avg(games, g => g.kp);
+  S.peakKills = best(games, g => g.k);
+  S.peakDmg = best(games, g => g.dmg);
+  S.deathless = games.filter(g => g.d === 0).length;
+  let run = 0; S.streak = 0;
+  games.forEach(g => { run = g.result === 'W' ? run + 1 : 0; S.streak = Math.max(S.streak, run); });
+  S.jDeaths = avg(withJ, g => g.jd); S.jKills = avg(withJ, g => g.jk); S.jAssists = avg(withJ, g => g.ja);
+  S.jDmg = avg(withJ, g => g.jdmg); S.jVis = avg(withJ, g => g.jvis);
+  S.jKDA = (sum(withJ, g => g.jk) + sum(withJ, g => g.ja)) / Math.max(1, sum(withJ, g => g.jd));
+  S.worstJ = best(withJ, g => g.jd);
+  S.dmgPct = S.avgDmg ? S.jDmg / S.avgDmg * 100 : 0;
+  const you = [], allies = [];
+  games.forEach(g => (pbg[g.id] || []).forEach(p => {
+    if (p.is_you === 'Y') you.push(p);
+    else if (p.side_vs_her === 'ally' && p.is_her !== 'Y') allies.push(p);
+  }));
+  S.jKP = avg(you, p => num(p.kill_participation_pct));
+  S.allyDeaths = avg(allies, p => num(p.deaths));
+  S.swing = S.withJ.wr - S.noJ.wr;
+  S.mvpHer = games.filter(g => g.mvp === 'her').length;
+  S.mvpJ = games.filter(g => g.mvp === 'jungle').length;
+  S.intJ = games.filter(g => g.inter === 'jungle').length;
+  S.intHer = games.filter(g => g.inter === 'her').length;
+  S.off = games.filter(g => g.offRole === 'Y');
+  S.offDmg = avg(S.off, g => g.dmg);
+  S.offRoles = Array.from(new Set(S.off.map(g => ROLE_NAME[g.role]).filter(Boolean)));
+  S.offTop = S.off.filter(g => topDamage(g, pbg)).length;
+  return S;
+}
+function topDamage(g, pbg) {
+  const ps = pbg[g.id] || [];
+  if (!ps.length) return false;
+  const maxD = Math.max.apply(null, ps.map(p => num(p.damage)));
+  return g.dmg > 0 && g.dmg >= maxD;
+}
+function plural(n, one, many) { return n === 1 ? one : many; }
+
+function buildInsights(S) {
+  const good = [], bad = [];
+  good.push('<b>' + pctStr(S.all.wr) + ' win rate</b> over ' + S.all.n + ' games (' + S.all.w + '-' + S.all.l + '). Hardstuck is not in her vocabulary.');
+  good.push('<b>' + f1(S.kda) + ' KDA</b>: ' + f1(S.avgK) + ' kills a game against ' + f1(S.avgD) + ' deaths. The fountain misses her.');
+  if (S.peakKills) good.push('Peak game: <b>' + S.peakKills.k + ' kills</b> on ' + esc(S.peakKills.champ) + ' (' + fmtDate(S.peakKills.dateObj) + '). That is not a typo.');
+  if (S.noJ.n) good.push('<b>' + S.noJ.w + '-' + S.noJ.l + '</b> in the ' + S.noJ.n + ' games the jungler was nowhere near' + (S.noJ.l === 0 ? '. Undefeated.' : '.'));
+  good.push('<b>' + fmt(S.dpm) + ' damage per minute</b>. Enemy health bars file complaints.');
+  if (S.off.length) good.push('<b>' + S.off.length + ' off-role ' + plural(S.off.length, 'game', 'games') + '</b> (' + S.offRoles.join(', ') + ') averaging ' + fmt(S.offDmg) + ' damage. She plays whatever the team needs.');
+  if (S.deathless > 0) good.push('<b>' + S.deathless + ' deathless ' + plural(S.deathless, 'game', 'games') + '</b>. Not one trip back to base.');
+  if (S.streak > 1) good.push('Longest win streak: <b>' + S.streak + '</b>.');
+
+  if (S.withJ.n) {
+    bad.push('Averages <b>' + f1(S.jDeaths) + ' deaths a game</b>. The rest of the team averages ' + f1(S.allyDeaths) + '.');
+    bad.push('Team record with this jungler: <b>' + S.withJ.w + '-' + S.withJ.l + ' (' + pctStr(S.withJ.wr) + ')</b>. Without: ' + S.noJ.w + '-' + S.noJ.l + '. The data is not subtle.');
+    bad.push('Win rate swings <b>' + dash + Math.abs(Math.round(S.swing)) + ' points</b> the moment he joins her lobby.');
+    bad.push('Deals <b>' + fmt(S.jDmg) + ' damage</b> a game, which is ' + Math.round(S.dmgPct) + '% of what the ADC does. Smite is carrying his entire output.');
+    if (S.worstJ) bad.push('Worst game: <b>' + S.worstJ.jd + ' deaths</b> on ' + esc(S.worstJ.jChamp) + ' (' + fmtDate(S.worstJ.dateObj) + '). Please seek help.');
+    bad.push('Kill participation: <b>' + f1(S.jKP) + '%</b> for the jungler, ' + f1(S.kp) + '% for the ADC. One of them shows up to fights.');
+    bad.push('Vision score of <b>' + f1(S.jVis) + '</b> per game. The map remains mostly unlit.');
+    bad.push('Recommended fix: <b>get a new jungler.</b>');
+  } else {
+    bad.push('No games with the jungler yet. Suspiciously quiet.');
+  }
+  return { good, bad };
+}
+
+function highlightFor(g, pbg, i) {
+  if (g.highlight) return g.highlight;
+  if (g.result === 'L' && g.withJ === 'Y') return 'Lost, and the jungler was in the lobby' + (g.jd ? '. He died ' + g.jd + ' times.' : '.');
+  const top = topDamage(g, pbg);
+  const role = ROLE_NAME[g.role] || '';
+  const pool = [];
+  if (g.offRole === 'Y' && role) pool.push('Played ' + role + ' on ' + g.champ + (top ? ' and still did the most damage in the lobby.' : ' and made it look easy.'));
+  if (g.k >= 40) pool.push(g.k + ' kills. The enemy team asked for a recount.');
+  else if (g.k >= 25) pool.push(g.k + ' kills and ' + fmt(g.dmg) + ' damage. Not a typo.');
+  else if (g.k >= 15) pool.push(g.k + ' kills. A clean, unbothered carry.');
+  if (g.d === 0) pool.push('Deathless. Zero trips to the fountain.');
+  if (top && !pool.length) pool.push('Most damage in the lobby.');
+  if (!pool.length) pool.push(g.result === 'W' ? 'Another one for the collection.' : 'Rough lobby. See the jungle report.');
+  return pool[(i * 5 + 1) % pool.length];
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// </logic>
+
+const $ = id => document.getElementById(id);
+let GAMES = [], PBG = {}, STATS = null, FILTER = 'all';
+
+function emblemSVG(rk) {
+  const hex = (r, cx, cy) => [0, 1, 2, 3, 4, 5].map(k => {
+    const a = Math.PI / 180 * (60 * k - 90);
+    return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
+  }).join(' ');
+  return '<svg viewBox="0 0 240 270" role="img" aria-label="Current rank: ' + esc(rk.label) + '">' +
+    '<polygon points="' + hex(116, 120, 135) + '" fill="#0A1428" stroke="#C8AA6E" stroke-width="3"/>' +
+    '<polygon points="' + hex(100, 120, 135) + '" fill="none" stroke="#785A28" stroke-width="1.5"/>' +
+    '<polygon points="' + hex(86, 120, 135) + '" fill="#06111f" stroke="#0AC8B9" stroke-opacity=".55" stroke-width="1.5"/>' +
+    '<path d="M120 12v14M120 244v14M20 75l12 7M220 75l-12 7M20 195l12-7M220 195l-12-7" stroke="#C8AA6E" stroke-width="2" stroke-linecap="round"/>' +
+    '<text x="120" y="104" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="13" fill="#8f8a7c">Current rank</text>' +
+    '<text x="120" y="142" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="' + (rk.tier.length > 8 ? 21 : 27) + '" fill="#F0E6D2">' + esc(rk.tier) + (rk.div ? ' ' + rk.div : '') + '</text>' +
+    '<text x="120" y="174" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="28" fill="#0AC8B9">' + rk.lp + ' LP</text>' +
+    '</svg>';
+}
+
+function renderHero(pts, proj) {
+  const last = pts[pts.length - 1].lp, rk = rankOf(last, CFG);
+  const pct = Math.max(0, Math.min(100, (last - CFG.START_LP) / (CFG.CHALLENGER - CFG.START_LP) * 100));
+  if (proj.done) {
+    $('eta').textContent = 'Challenger. Done. Hit the button.';
+    $('etaSub').textContent = 'The only thing left to climb is the leaderboard.';
+  } else if (proj.never) {
+    $('eta').textContent = 'The climb is stalled, and the data knows exactly who to blame.';
+    $('etaSub').textContent = 'Net LP is flat. Check the jungle report below.';
+  } else {
+    $('eta').textContent = 'Challenger in about ' + proj.gamesToGo + ' games.';
+    $('etaSub').textContent = 'At her current pace of ' + f1(proj.gpd) + ' games a day, that lands on ' + fmtDate(proj.eta) + '. Moving that date up is mostly a jungle problem.';
+  }
+  $('emblem').innerHTML = emblemSVG(rk) +
+    '<div class="road"><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+    '<div class="cap"><span>' + esc(rankOf(CFG.START_LP, CFG).label.replace(' 0 LP', '')) + '</span><span>Challenger</span></div></div>';
+}
+
+function renderNote() {
+  $('note').innerHTML = CFG.NOTE.map(t => '<p>' + esc(t) + '</p>').join('') + '<p class="sig">' + esc(CFG.NOTE_SIGN) + '</p>';
+}
+
+function renderKPIs(S) {
+  const t = [
+    ['Win rate', pctStr(S.all.wr), S.all.w + '-' + S.all.l + ' over ' + S.all.n + ' games'],
+    ['KDA', f1(S.kda), f1(S.avgK) + ' / ' + f1(S.avgD) + ' / ' + f1(S.avgA) + ' per game'],
+    ['Damage per minute', fmt(S.dpm), fmt(S.avgDmg) + ' per game'],
+    ['Kill participation', pctStr(S.kp), 'of her team\'s kills'],
+    ['CS per minute', f1(S.cspm), fmt(S.avgCS) + ' per game']
+  ];
+  $('kpis').innerHTML = t.map(x => '<div class="kpi"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>').join('');
+}
+
+function gridLabel(v) {
+  if (v >= CFG.CHALLENGER) return 'Challenger';
+  if (v >= CFG.GRANDMASTER) return 'Grandmaster';
+  if (v >= CFG.MASTER) return 'Master';
+  return TIERS[Math.floor(v / 400)] + ' IV';
+}
+function renderClimb(pts, proj) {
+  const W = 1000, H = 380, pl = 112, pr = 30, pt = 28, pb = 40;
+  const nG = pts.length - 1;
+  const extra = (proj.never || proj.done) ? Math.max(6, Math.round(nG * 0.2)) : Math.min(proj.gamesToGo, Math.max(12, nG));
+  const xMax = nG + extra;
+  const lps = pts.map(p => p.lp);
+  const yMin = Math.floor((Math.min.apply(null, lps) - 120) / 100) * 100;
+  const yMax = Math.max(CFG.CHALLENGER + 100, Math.max.apply(null, lps) + 100);
+  const x = i => pl + (i / xMax) * (W - pl - pr);
+  const y = v => pt + (1 - (v - yMin) / (yMax - yMin)) * (H - pt - pb);
+  let s = '<svg id="climb" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart of her LP over ' + nG + ' games, ending at ' + esc(rankOf(lps[lps.length - 1], CFG).label) + '">';
+  s += '<defs><linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8AA6E" stop-opacity=".28"/><stop offset="1" stop-color="#C8AA6E" stop-opacity="0"/></linearGradient></defs>';
+  for (let v = Math.ceil(yMin / 400) * 400; v <= yMax; v += 400) {
+    const ch = v >= CFG.CHALLENGER;
+    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (ch ? '#C8AA6E' : '#1f3148') + '" stroke-width="' + (ch ? 1.5 : 1) + '" ' + (ch ? '' : 'stroke-dasharray="3 5"') + '/>';
+    s += '<text x="' + (pl - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end" ' + (ch ? 'class="lab-ch"' : '') + '>' + gridLabel(v) + '</text>';
+  }
+  for (let i = 5; i <= nG; i += 5) s += '<text x="' + x(i) + '" y="' + (H - 14) + '" text-anchor="middle">Game ' + i + '</text>';
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.i).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ');
+  s += '<path d="' + d + ' L' + x(nG).toFixed(1) + ' ' + (H - pb) + ' L' + x(0).toFixed(1) + ' ' + (H - pb) + ' Z" fill="url(#fillg)"/>';
+  if (!proj.done && !proj.never) {
+    const endLP = lps[nG] + proj.net * extra;
+    s += '<line x1="' + x(nG) + '" y1="' + y(lps[nG]) + '" x2="' + x(xMax) + '" y2="' + y(endLP) + '" stroke="#C8AA6E" stroke-width="2.2" stroke-dasharray="7 6"/>';
+    if (extra >= proj.gamesToGo) s += '<circle cx="' + x(xMax) + '" cy="' + y(endLP) + '" r="6" fill="#06111f" stroke="#C8AA6E" stroke-width="2"/>';
+  }
+  s += '<path class="line" pathLength="1" d="' + d + '"/>';
+  pts.forEach(p => { if (p.g) s += '<circle cx="' + x(p.i).toFixed(1) + '" cy="' + y(p.lp).toFixed(1) + '" r="3.8" fill="' + (p.g.result === 'W' ? '#0AC8B9' : '#E84057') + '" stroke="#06111f" stroke-width="1.2"/>'; });
+  s += '<line id="guide" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '" stroke="#C8AA6E" stroke-opacity=".5" style="display:none"/>';
+  s += '<rect id="hit" x="' + pl + '" y="' + pt + '" width="' + (W - pl - pr) + '" height="' + (H - pt - pb) + '" fill="transparent"/></svg><div class="tip" id="tip"></div>';
+  $('chartWrap').innerHTML = s;
+
+  const svg = $('climb'), tip = $('tip'), guide = $('guide'), wrap = $('chartWrap');
+  const show = e => {
+    const r = svg.getBoundingClientRect();
+    const sx = (e.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(nG, Math.round((sx - pl) / (W - pl - pr) * xMax)));
+    const p = pts[i];
+    guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.style.display = '';
+    tip.innerHTML = p.g
+      ? '<b>Game ' + p.i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + esc(p.g.champ) + ', ' + (p.g.result === 'W' ? 'win' : 'loss') + ', ' + p.g.k + '/' + p.g.d + '/' + p.g.a + '<br>' + esc(rankOf(p.lp, CFG).label)
+      : '<b>Season start</b><br>' + esc(rankOf(p.lp, CFG).label);
+    tip.style.display = 'block';
+    const wr = wrap.getBoundingClientRect();
+    tip.style.left = Math.max(70, Math.min(wrap.scrollWidth - 70, x(i) / W * r.width + (r.left - wr.left) + wrap.scrollLeft)) + 'px';
+    tip.style.top = (y(p.lp) / H * r.height - 12) + 'px';
+  };
+  const hide = () => { tip.style.display = 'none'; guide.style.display = 'none'; };
+  $('hit').addEventListener('mousemove', show);
+  $('hit').addEventListener('mouseleave', hide);
+  $('hit').addEventListener('touchstart', e => show(e.touches[0]), { passive: true });
+  $('hit').addEventListener('touchmove', e => show(e.touches[0]), { passive: true });
+  $('climbSub').textContent = rankOf(lps[0], CFG).label.replace(' 0 LP', '') + ' to ' + rankOf(lps[nG], CFG).label + ' in ' + nG + ' games';
+}
+
+function renderSplit(S) {
+  const row = (label, r, cls) => '<div class="bar-row"><div class="top"><span class="who" style="color:var(--gold-hi)">' + label + '</span><span class="num" style="font-size:18px">' + r.w + '-' + r.l + ', ' + pctStr(r.wr) + '</span></div><div class="track"><div class="fill ' + cls + '" style="width:' + Math.max(2, r.wr) + '%"></div></div></div>';
+  $('splitBars').innerHTML = row('Jungler not in the lobby', S.noJ, 'good') + row('Jungler in the lobby', S.withJ, 'bad');
+  $('splitNote').textContent = S.withJ.n && S.noJ.n
+    ? 'When the jungler joins, her win rate moves ' + Math.abs(Math.round(S.swing)) + ' points in the wrong direction. Correlation, causation, whatever.'
+    : '';
+}
+function renderAwards(S) {
+  $('awards').innerHTML =
+    '<span class="h">MVP</span><span class="who">Katoami</span><span class="n g">' + S.mvpHer + '</span>' +
+    '<span></span><span class="who">ilikecrabs</span><span class="n z">' + S.mvpJ + '</span>' +
+    '<span class="h">Inted</span><span class="who">ilikecrabs</span><span class="n r">' + S.intJ + '</span>' +
+    '<span></span><span class="who">Katoami</span><span class="n z">' + S.intHer + '</span>';
+}
+function renderFlex(S) {
+  const list = S.off.slice().sort((a, b) => b.dmg - a.dmg).slice(0, 6);
+  $('flexSub').textContent = S.off.length ? S.off.length + ' ' + plural(S.off.length, 'game', 'games') + ' off her main role, most damage in the lobby in ' + S.offTop : '';
+  $('flexGrid').innerHTML = list.length ? list.map(g =>
+    '<div class="fcard"><div class="top"><span class="champ">' + esc(g.champ) + '</span><span class="pill ' + esc(g.result) + '">' + (g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
+    '<div class="meta">' + esc(ROLE_NAME[g.role] || g.role) + ', ' + fmtDate(g.dateObj, true) + '</div>' +
+    '<div class="big">' + g.k + ' / ' + g.d + ' / ' + g.a + '</div>' +
+    '<div class="line2">' + fmt(g.dmg) + ' damage' + (topDamage(g, PBG) ? ', top of the lobby' : '') + '</div></div>'
+  ).join('') : '<p class="empty">No off-role games yet.</p>';
+}
+
+const ORDER = r => { const i = ROLE_ORDER.indexOf(r); return i < 0 ? 9 : i; };
+function playersTable(ps, g, title) {
+  if (!ps.length) return '';
+  const maxD = Math.max.apply(null, (PBG[g.id] || []).map(p => num(p.damage)).concat([1]));
+  const rows = ps.slice().sort((a, b) => ORDER(a.role) - ORDER(b.role)).map(p => {
+    const her = p.is_her === 'Y', you = p.is_you === 'Y';
+    const name = her ? 'Katoami' : you ? 'ilikecrabs' : (p.side_vs_her === 'ally' ? 'Teammate' : 'Opponent');
+    const tag = her && g.mvp === 'her' ? '<span class="badge mvp">MVP</span>' : you && g.inter === 'jungle' ? '<span class="badge int">INT</span>' : '';
+    return '<tr class="' + (her ? 'her' : you ? 'you' : '') + '"><td>' + esc(p.champ) + '</td><td>' + esc(ROLE_NAME[p.role] || '') + '</td><td>' + name + tag + '</td>' +
+      '<td class="n">' + num(p.kills) + ' / ' + num(p.deaths) + ' / ' + num(p.assists) + '</td><td class="n">' + num(p.cs) + '</td>' +
+      '<td class="n"><span class="dbar" style="width:' + Math.round(num(p.damage) / maxD * 70) + 'px"></span>' + fmt(num(p.damage)) + '</td><td class="n">' + num(p.vision_score) + '</td></tr>';
+  }).join('');
+  return '<div><h3>' + title + '</h3><div class="tbl-wrap"><table class="pt"><thead><tr><th>Champion</th><th>Role</th><th>Player</th><th class="n">K / D / A</th><th class="n">CS</th><th class="n">Damage</th><th class="n">Vision</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+function detailHTML(g, i) {
+  const ps = PBG[g.id] || [];
+  const ally = ps.filter(p => p.side_vs_her === 'ally'), enemy = ps.filter(p => p.side_vs_her !== 'ally');
+  const winTeam = g.result === 'W';
+  return '<div class="detail-in"><p class="hl">' + esc(highlightFor(g, PBG, i)) + '</p>' +
+    (g.result === 'L' && g.cause ? '<p class="cause">Cause of loss: ' + esc(g.cause) + '</p>' : '') +
+    '<p class="sub">' + g.len + ' minutes, patch ' + esc(g.patch || '') + '</p>' +
+    (ps.length ? '<div class="teams">' + playersTable(ally, g, 'Her team (' + (winTeam ? 'win' : 'loss') + ')') + playersTable(enemy, g, 'Enemy team (' + (winTeam ? 'loss' : 'win') + ')') + '</div>' : '') +
+    '</div>';
+}
+
+const FILTERS = {
+  all: ['All games', () => true],
+  win: ['Wins', g => g.result === 'W'],
+  loss: ['Losses', g => g.result === 'L'],
+  noj: ['Without the jungler', g => g.withJ !== 'Y'],
+  withj: ['With the jungler', g => g.withJ === 'Y'],
+  off: ['Off-role', g => g.offRole === 'Y']
+};
+function renderChips() {
+  $('chips').innerHTML = Object.keys(FILTERS).map(k => '<button class="chip" type="button" data-f="' + k + '" aria-pressed="' + (k === FILTER) + '">' + FILTERS[k][0] + '</button>').join('');
+}
+function renderLog() {
+  const list = GAMES.filter(FILTERS[FILTER][1]).slice().reverse();
+  if (!list.length) { $('logBody').innerHTML = '<tr><td colspan="9" class="empty">No games match that filter.</td></tr>'; return; }
+  $('logBody').innerHTML = list.map(g => {
+    const i = GAMES.indexOf(g);
+    const aw = (g.mvp === 'her' ? '<span class="badge mvp" style="margin-left:0">MVP Katoami</span>' : '') + (g.inter === 'jungle' ? '<span class="badge int">INT ilikecrabs</span>' : '');
+    return '<tr class="row" data-i="' + i + '"><td>' + fmtDate(g.dateObj, true) + '</td>' +
+      '<td><span class="pill ' + esc(g.result) + '">' + (g.result === 'W' ? 'Win' : 'Loss') + '</span></td>' +
+      '<td>' + esc(g.champ) + (g.role ? ' <span class="sub">' + esc(ROLE_NAME[g.role] || g.role) + '</span>' : '') + (g.offRole === 'Y' ? '<span class="badge flex">Flex</span>' : '') + '</td>' +
+      '<td class="n">' + g.k + ' / ' + g.d + ' / ' + g.a + '</td><td class="n">' + g.cs + '</td><td class="n">' + fmt(g.dmg) + '</td><td class="n">' + g.kp + '%</td>' +
+      '<td>' + aw + '</td><td><button class="tog" type="button" aria-expanded="false" aria-label="Show game details">+</button></td></tr>';
+  }).join('');
+}
+function toggleRow(tr) {
+  const open = tr.classList.contains('open');
+  const next = tr.nextElementSibling;
+  if (open) {
+    tr.classList.remove('open');
+    if (next && next.classList.contains('detail')) next.remove();
+  } else {
+    tr.classList.add('open');
+    const i = +tr.dataset.i;
+    const d = document.createElement('tr');
+    d.className = 'detail';
+    d.innerHTML = '<td colspan="9">' + detailHTML(GAMES[i], i) + '</td>';
+    tr.after(d);
+  }
+  const b = tr.querySelector('.tog');
+  b.setAttribute('aria-expanded', String(!open));
+  b.textContent = open ? '+' : '−';
+}
+
+function wire() {
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    FILTER = b.dataset.f; renderChips(); renderLog();
+  });
+  $('logBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr.row'); if (tr) toggleRow(tr);
+  });
+  const msgs = [
+    'Application received. Estimated response time: after you stop dying.',
+    'Still reviewing. Your first application was a feeding game.',
+    'Applications are closed. The position is, for now, held by someone with a 36% win rate.'
+  ];
+  let m = 0;
+  $('apply').addEventListener('click', () => { $('applyMsg').textContent = msgs[m % msgs.length]; m++; });
+}
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.text();
+}
+(async function main() {
+  try {
+    const [gt, pt] = await Promise.all([get(CFG.GAMES_CSV), get(CFG.PLAYERS_CSV)]);
+    GAMES = buildGames(toObjects(gt));
+    PBG = buildPlayers(toObjects(pt));
+    if (!GAMES.length) throw new Error('No games found in the sheet');
+    STATS = computeStats(GAMES, PBG);
+    const pts = buildClimb(GAMES, CFG);
+    const proj = projectETA(pts, GAMES, CFG, new Date());
+    const ins = buildInsights(STATS);
+    renderHero(pts, proj); renderNote(); renderKPIs(STATS); renderClimb(pts, proj);
+    $('goodList').innerHTML = ins.good.map(t => '<li>' + t + '</li>').join('');
+    $('badList').innerHTML = ins.bad.map(t => '<li>' + t + '</li>').join('');
+    renderSplit(STATS); renderAwards(STATS); renderFlex(STATS);
+    renderChips(); renderLog(); wire();
+    $('asof').textContent = 'Data through ' + fmtDate(GAMES[GAMES.length - 1].dateObj) + ', ' + GAMES.length + ' ranked games';
+    $('status').remove();
+    $('app').hidden = false;
+  } catch (e) {
+    $('status').innerHTML = 'Couldn\'t load her stats.<small>Check that the Google Sheet tabs are still published to the web as CSV, then refresh. (' + esc(e.message) + ')</small>';
+  }
+})();
+</script>
+</body>
+</html>
