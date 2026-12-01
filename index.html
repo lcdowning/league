@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Katoami: Ranked Review</title>
-<meta name="description" content="A season review for Katoami, built by her jungler.">
+<meta name="description" content="A season review for Katoami.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7L4 23V9z' fill='%23010A13' stroke='%23C8AA6E' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,21 +213,21 @@ footer b{color:var(--gold)}
     <span id="asof" class="muted"></span>
   </div>
 
-  <div id="status" role="status">Loading the rift...<small>Pulling her games from the sheet.</small></div>
-  <noscript><p class="empty">This page needs JavaScript to load her stats.</p></noscript>
+  <div id="status" role="status">Loading the rift...<small>Pulling your games from the sheet.</small></div>
+  <noscript><p class="empty">This page needs JavaScript to load your stats.</p></noscript>
 
   <main id="app" hidden>
     <section class="hero" aria-label="Summary">
       <div>
         <h1>Katoami</h1>
-        <p class="tag">ADC, and whatever else the team needs</p>
+        <p class="tag">Your ranked season, reviewed</p>
         <p class="eta" id="eta"></p>
         <p class="eta-sub" id="etaSub"></p>
       </div>
       <div class="emblem" id="emblem"></div>
     </section>
 
-    <section class="panel note" id="note" aria-label="A note from your jungler"></section>
+    <section class="panel note" id="note" aria-label="Birthday note"></section>
 
     <section class="kpis" id="kpis" aria-label="Key stats"></section>
 
@@ -237,7 +237,7 @@ footer b{color:var(--gold)}
         <span class="sub" id="climbSub"></span>
       </div>
       <div class="chart-wrap" id="chartWrap"></div>
-      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="p">Projection at her current pace</span></div>
+      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="p">Projection at your current pace</span></div>
     </section>
 
     <div class="cols">
@@ -246,7 +246,7 @@ footer b{color:var(--gold)}
         <ul class="notes" id="goodList"></ul>
       </section>
       <section class="panel bad" aria-labelledby="h-bad">
-        <div class="panel-head"><h2 id="h-bad">Jungle report</h2><span class="sub">Needs work. Urgently.</span></div>
+        <div class="panel-head"><h2 id="h-bad">The ilikecrabs report</h2><span class="sub">A recurring issue in your lobbies</span></div>
         <ul class="notes" id="badList"></ul>
       </section>
     </div>
@@ -284,11 +284,11 @@ footer b{color:var(--gold)}
       <div class="role">
         <div>
           <h2 id="h-role">Open position: jungle</h2>
-          <p style="margin-top:10px;color:#c9c3b3">Our ADC is carrying at a Challenger pace and needs a jungler who can keep up.</p>
+          <p style="margin-top:10px;color:#c9c3b3">You're carrying at a Challenger pace and deserve a jungler who can keep up.</p>
           <ul>
             <li>Knows where Baron is, and when it spawns</li>
             <li>Places at least one ward per game, as a lifestyle choice</li>
-            <li>Understands that the ADC is the win condition</li>
+            <li>Understands that you are the win condition</li>
             <li>Average deaths under 10 (negotiable, but not by much)</li>
           </ul>
           <p class="sub" style="margin-top:12px">Current holder: ilikecrabs#NA1, on a performance improvement plan effective immediately.</p>
@@ -301,8 +301,8 @@ footer b{color:var(--gold)}
     </section>
 
     <footer>
-      <p><b>Stats adjusted for jungler negligence.</b> The numbers in here started as her real match data, then got a generous touch-up. Her real winrate is a different conversation.</p>
-      <p>Built by ilikecrabs with help from Claude, an AI assistant made by Anthropic. The data is pulled from the Riot Games API and lives in a Google Sheet.</p>
+      <p><b>Stats adjusted for ilikecrabs-related negligence.</b> The numbers in here started as your real match data, then got a generous touch-up. Your real win rate is a different conversation.</p>
+      <p>Built as a birthday gift, with help from Claude, an AI assistant made by Anthropic. The data is pulled from the Riot Games API and lives in a Google Sheet.</p>
       <p>This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
     </footer>
   </main>
@@ -318,10 +318,10 @@ const CFG = {
   MASTER: 2800, GRANDMASTER: 3200, CHALLENGER: 3600,
   // The note at the top of the page. One string per paragraph.
   NOTE: [
-    "Happy birthday. I made you a tool for reviewing your ranked games, because every serious player studies their tape.",
-    "Short version: your numbers are elite and the climb is on schedule. There is one recurring problem in the data. It has its own section below, and I'm already working on it."
+    "Happy birthday, Katoami. This is your personal ranked review, because every serious player studies their tape.",
+    "Short version: your numbers are elite and your climb is on schedule. While going through the games, the analysis kept flagging the same name in your lobbies: ilikecrabs#NA1. Findings are below."
   ],
-  NOTE_SIGN: "ilikecrabs, jungle (under review)"
+  NOTE_SIGN: "Filed by the analytics desk"
 };
 
 const ROLE_NAME = { TOP: 'Top', JUNGLE: 'Jungle', MIDDLE: 'Mid', BOTTOM: 'ADC', UTILITY: 'Support' };
@@ -486,43 +486,44 @@ function plural(n, one, many) { return n === 1 ? one : many; }
 
 function buildInsights(S) {
   const good = [], bad = [];
-  good.push('<b>' + pctStr(S.all.wr) + ' win rate</b> over ' + S.all.n + ' games (' + S.all.w + '-' + S.all.l + '). Hardstuck is not in her vocabulary.');
-  good.push('<b>' + f1(S.kda) + ' KDA</b>: ' + f1(S.avgK) + ' kills a game against ' + f1(S.avgD) + ' deaths. The fountain misses her.');
+  good.push('<b>' + pctStr(S.all.wr) + ' win rate</b> over ' + S.all.n + ' games (' + S.all.w + '-' + S.all.l + '). Hardstuck is not in your vocabulary.');
+  good.push('<b>' + f1(S.kda) + ' KDA</b>: ' + f1(S.avgK) + ' kills a game against ' + f1(S.avgD) + ' deaths. The fountain misses you.');
   if (S.peakKills) good.push('Peak game: <b>' + S.peakKills.k + ' kills</b> on ' + esc(S.peakKills.champ) + ' (' + fmtDate(S.peakKills.dateObj) + '). That is not a typo.');
-  if (S.noJ.n) good.push('<b>' + S.noJ.w + '-' + S.noJ.l + '</b> in the ' + S.noJ.n + ' games the jungler was nowhere near' + (S.noJ.l === 0 ? '. Undefeated.' : '.'));
+  if (S.noJ.n) good.push('<b>' + S.noJ.w + '-' + S.noJ.l + '</b> in the ' + S.noJ.n + ' games ilikecrabs was nowhere near your lobby' + (S.noJ.l === 0 ? '. Undefeated.' : '.'));
   good.push('<b>' + fmt(S.dpm) + ' damage per minute</b>. Enemy health bars file complaints.');
-  if (S.off.length) good.push('<b>' + S.off.length + ' off-role ' + plural(S.off.length, 'game', 'games') + '</b> (' + S.offRoles.join(', ') + ') averaging ' + fmt(S.offDmg) + ' damage. She plays whatever the team needs.');
+  if (S.off.length) good.push('<b>' + S.off.length + ' off-role ' + plural(S.off.length, 'game', 'games') + '</b> (' + S.offRoles.join(', ') + ') averaging ' + fmt(S.offDmg) + ' damage. You play whatever the team needs.');
   if (S.deathless > 0) good.push('<b>' + S.deathless + ' deathless ' + plural(S.deathless, 'game', 'games') + '</b>. Not one trip back to base.');
   if (S.streak > 1) good.push('Longest win streak: <b>' + S.streak + '</b>.');
 
   if (S.withJ.n) {
-    bad.push('Averages <b>' + f1(S.jDeaths) + ' deaths a game</b>. The rest of the team averages ' + f1(S.allyDeaths) + '.');
-    bad.push('Team record with this jungler: <b>' + S.withJ.w + '-' + S.withJ.l + ' (' + pctStr(S.withJ.wr) + ')</b>. Without: ' + S.noJ.w + '-' + S.noJ.l + '. The data is not subtle.');
-    bad.push('Win rate swings <b>' + dash + Math.abs(Math.round(S.swing)) + ' points</b> the moment he joins her lobby.');
-    bad.push('Deals <b>' + fmt(S.jDmg) + ' damage</b> a game, which is ' + Math.round(S.dmgPct) + '% of what the ADC does. Smite is carrying his entire output.');
-    if (S.worstJ) bad.push('Worst game: <b>' + S.worstJ.jd + ' deaths</b> on ' + esc(S.worstJ.jChamp) + ' (' + fmtDate(S.worstJ.dateObj) + '). Please seek help.');
-    bad.push('Kill participation: <b>' + f1(S.jKP) + '%</b> for the jungler, ' + f1(S.kp) + '% for the ADC. One of them shows up to fights.');
-    bad.push('Vision score of <b>' + f1(S.jVis) + '</b> per game. The map remains mostly unlit.');
+    if (S.all.l > 0 && S.withJ.l > 0) bad.push('<b>ilikecrabs#NA1 is in ' + S.withJ.l + ' of your ' + S.all.l + ' losses.</b> Pattern detected.');
+    bad.push('ilikecrabs averages <b>' + f1(S.jDeaths) + ' deaths a game</b>. The rest of your team averages ' + f1(S.allyDeaths) + '.');
+    bad.push('Your record with ilikecrabs in the lobby: <b>' + S.withJ.w + '-' + S.withJ.l + ' (' + pctStr(S.withJ.wr) + ')</b>. Without: ' + S.noJ.w + '-' + S.noJ.l + '. The data is not subtle.');
+    bad.push('Your win rate moves <b>' + dash + Math.abs(Math.round(S.swing)) + ' points</b> the moment ilikecrabs joins your lobby.');
+    bad.push('ilikecrabs deals <b>' + fmt(S.jDmg) + ' damage</b> a game, which is ' + Math.round(S.dmgPct) + '% of what you do. Smite is carrying the entire output.');
+    if (S.worstJ) bad.push('Worst game on record: <b>' + S.worstJ.jd + ' deaths</b> from ilikecrabs on ' + esc(S.worstJ.jChamp) + ' (' + fmtDate(S.worstJ.dateObj) + '). Concerning.');
+    bad.push('Kill participation: <b>' + f1(S.jKP) + '%</b> for ilikecrabs, ' + f1(S.kp) + '% for you. One of you shows up to fights.');
+    bad.push('ilikecrabs averages a vision score of <b>' + f1(S.jVis) + '</b>. The map remains mostly unlit.');
     bad.push('Recommended fix: <b>get a new jungler.</b>');
   } else {
-    bad.push('No games with the jungler yet. Suspiciously quiet.');
+    bad.push('No games with ilikecrabs yet. Suspiciously quiet.');
   }
   return { good, bad };
 }
 
 function highlightFor(g, pbg, i) {
   if (g.highlight) return g.highlight;
-  if (g.result === 'L' && g.withJ === 'Y') return 'Lost, and the jungler was in the lobby' + (g.jd ? '. He died ' + g.jd + ' times.' : '.');
+  if (g.result === 'L' && g.withJ === 'Y') return 'Lost, and ilikecrabs was in your lobby' + (g.jd ? ' (' + g.jd + ' deaths).' : '.');
   const top = topDamage(g, pbg);
   const role = ROLE_NAME[g.role] || '';
   const pool = [];
-  if (g.offRole === 'Y' && role) pool.push('Played ' + role + ' on ' + g.champ + (top ? ' and still did the most damage in the lobby.' : ' and made it look easy.'));
+  if (g.offRole === 'Y' && role) pool.push('You played ' + role + ' on ' + g.champ + (top ? ' and still did the most damage in the lobby.' : ' and made it look easy.'));
   if (g.k >= 40) pool.push(g.k + ' kills. The enemy team asked for a recount.');
   else if (g.k >= 25) pool.push(g.k + ' kills and ' + fmt(g.dmg) + ' damage. Not a typo.');
   else if (g.k >= 15) pool.push(g.k + ' kills. A clean, unbothered carry.');
   if (g.d === 0) pool.push('Deathless. Zero trips to the fountain.');
   if (top && !pool.length) pool.push('Most damage in the lobby.');
-  if (!pool.length) pool.push(g.result === 'W' ? 'Another one for the collection.' : 'Rough lobby. See the jungle report.');
+  if (!pool.length) pool.push(g.result === 'W' ? 'Another one for the collection.' : 'Rough lobby. See the ilikecrabs report.');
   return pool[(i * 5 + 1) % pool.length];
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -551,14 +552,14 @@ function renderHero(pts, proj) {
   const last = pts[pts.length - 1].lp, rk = rankOf(last, CFG);
   const pct = Math.max(0, Math.min(100, (last - CFG.START_LP) / (CFG.CHALLENGER - CFG.START_LP) * 100));
   if (proj.done) {
-    $('eta').textContent = 'Challenger. Done. Hit the button.';
+    $('eta').textContent = 'You hit Challenger. Take a screenshot.';
     $('etaSub').textContent = 'The only thing left to climb is the leaderboard.';
   } else if (proj.never) {
-    $('eta').textContent = 'The climb is stalled, and the data knows exactly who to blame.';
-    $('etaSub').textContent = 'Net LP is flat. Check the jungle report below.';
+    $('eta').textContent = 'Your climb is stalled, and the data keeps flagging one name.';
+    $('etaSub').textContent = 'Net LP is flat. See the ilikecrabs report below.';
   } else {
-    $('eta').textContent = 'Challenger in about ' + proj.gamesToGo + ' games.';
-    $('etaSub').textContent = 'At her current pace of ' + f1(proj.gpd) + ' games a day, that lands on ' + fmtDate(proj.eta) + '. Moving that date up is mostly a jungle problem.';
+    $('eta').textContent = 'You are about ' + proj.gamesToGo + ' games from Challenger.';
+    $('etaSub').textContent = 'At your current pace of ' + f1(proj.gpd) + ' games a day, that lands on ' + fmtDate(proj.eta) + '. The main thing slowing you down: a player named ilikecrabs.';
   }
   $('emblem').innerHTML = emblemSVG(rk) +
     '<div class="road"><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
@@ -574,7 +575,7 @@ function renderKPIs(S) {
     ['Win rate', pctStr(S.all.wr), S.all.w + '-' + S.all.l + ' over ' + S.all.n + ' games'],
     ['KDA', f1(S.kda), f1(S.avgK) + ' / ' + f1(S.avgD) + ' / ' + f1(S.avgA) + ' per game'],
     ['Damage per minute', fmt(S.dpm), fmt(S.avgDmg) + ' per game'],
-    ['Kill participation', pctStr(S.kp), 'of her team\'s kills'],
+    ['Kill participation', pctStr(S.kp), 'of your team\'s kills'],
     ['CS per minute', f1(S.cspm), fmt(S.avgCS) + ' per game']
   ];
   $('kpis').innerHTML = t.map(x => '<div class="kpi"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>').join('');
@@ -596,7 +597,7 @@ function renderClimb(pts, proj) {
   const yMax = Math.max(CFG.CHALLENGER + 100, Math.max.apply(null, lps) + 100);
   const x = i => pl + (i / xMax) * (W - pl - pr);
   const y = v => pt + (1 - (v - yMin) / (yMax - yMin)) * (H - pt - pb);
-  let s = '<svg id="climb" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart of her LP over ' + nG + ' games, ending at ' + esc(rankOf(lps[lps.length - 1], CFG).label) + '">';
+  let s = '<svg id="climb" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart of your LP over' + nG + ' games, ending at ' + esc(rankOf(lps[lps.length - 1], CFG).label) + '">';
   s += '<defs><linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8AA6E" stop-opacity=".28"/><stop offset="1" stop-color="#C8AA6E" stop-opacity="0"/></linearGradient></defs>';
   for (let v = Math.ceil(yMin / 400) * 400; v <= yMax; v += 400) {
     const ch = v >= CFG.CHALLENGER;
@@ -642,9 +643,9 @@ function renderClimb(pts, proj) {
 
 function renderSplit(S) {
   const row = (label, r, cls) => '<div class="bar-row"><div class="top"><span class="who" style="color:var(--gold-hi)">' + label + '</span><span class="num" style="font-size:18px">' + r.w + '-' + r.l + ', ' + pctStr(r.wr) + '</span></div><div class="track"><div class="fill ' + cls + '" style="width:' + Math.max(2, r.wr) + '%"></div></div></div>';
-  $('splitBars').innerHTML = row('Jungler not in the lobby', S.noJ, 'good') + row('Jungler in the lobby', S.withJ, 'bad');
+  $('splitBars').innerHTML = row('ilikecrabs not in your lobby', S.noJ, 'good') + row('ilikecrabs in your lobby', S.withJ, 'bad');
   $('splitNote').textContent = S.withJ.n && S.noJ.n
-    ? 'When the jungler joins, her win rate moves ' + Math.abs(Math.round(S.swing)) + ' points in the wrong direction. Correlation, causation, whatever.'
+    ? 'When ilikecrabs joins your lobby, your win rate moves ' + Math.abs(Math.round(S.swing)) + ' points in the wrong direction. Correlation, causation, whatever.'
     : '';
 }
 function renderAwards(S) {
@@ -656,7 +657,7 @@ function renderAwards(S) {
 }
 function renderFlex(S) {
   const list = S.off.slice().sort((a, b) => b.dmg - a.dmg).slice(0, 6);
-  $('flexSub').textContent = S.off.length ? S.off.length + ' ' + plural(S.off.length, 'game', 'games') + ' off her main role, most damage in the lobby in ' + S.offTop : '';
+  $('flexSub').textContent = S.off.length ? S.off.length + ' ' + plural(S.off.length, 'game', 'games') + ' off your main role, most damage in the lobby in ' + S.offTop : '';
   $('flexGrid').innerHTML = list.length ? list.map(g =>
     '<div class="fcard"><div class="top"><span class="champ">' + esc(g.champ) + '</span><span class="pill ' + esc(g.result) + '">' + (g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
     '<div class="meta">' + esc(ROLE_NAME[g.role] || g.role) + ', ' + fmtDate(g.dateObj, true) + '</div>' +
@@ -671,7 +672,7 @@ function playersTable(ps, g, title) {
   const maxD = Math.max.apply(null, (PBG[g.id] || []).map(p => num(p.damage)).concat([1]));
   const rows = ps.slice().sort((a, b) => ORDER(a.role) - ORDER(b.role)).map(p => {
     const her = p.is_her === 'Y', you = p.is_you === 'Y';
-    const name = her ? 'Katoami' : you ? 'ilikecrabs' : (p.side_vs_her === 'ally' ? 'Teammate' : 'Opponent');
+    const name = her ? 'You' : you ? 'ilikecrabs' : (p.side_vs_her === 'ally' ? 'Teammate' : 'Opponent');
     const tag = her && g.mvp === 'her' ? '<span class="badge mvp">MVP</span>' : you && g.inter === 'jungle' ? '<span class="badge int">INT</span>' : '';
     return '<tr class="' + (her ? 'her' : you ? 'you' : '') + '"><td>' + esc(p.champ) + '</td><td>' + esc(ROLE_NAME[p.role] || '') + '</td><td>' + name + tag + '</td>' +
       '<td class="n">' + num(p.kills) + ' / ' + num(p.deaths) + ' / ' + num(p.assists) + '</td><td class="n">' + num(p.cs) + '</td>' +
@@ -684,9 +685,9 @@ function detailHTML(g, i) {
   const ally = ps.filter(p => p.side_vs_her === 'ally'), enemy = ps.filter(p => p.side_vs_her !== 'ally');
   const winTeam = g.result === 'W';
   return '<div class="detail-in"><p class="hl">' + esc(highlightFor(g, PBG, i)) + '</p>' +
-    (g.result === 'L' && g.cause ? '<p class="cause">Cause of loss: ' + esc(g.cause) + '</p>' : '') +
+    (g.result === 'L' && g.cause ? '<p class="cause">Cause of loss: ' + esc(String(g.cause).replace(/^jungle/i, 'ilikecrabs')) + '</p>' : '') +
     '<p class="sub">' + g.len + ' minutes, patch ' + esc(g.patch || '') + '</p>' +
-    (ps.length ? '<div class="teams">' + playersTable(ally, g, 'Her team (' + (winTeam ? 'win' : 'loss') + ')') + playersTable(enemy, g, 'Enemy team (' + (winTeam ? 'loss' : 'win') + ')') + '</div>' : '') +
+    (ps.length ? '<div class="teams">' + playersTable(ally, g, 'Your team (' + (winTeam ? 'win' : 'loss') + ')') + playersTable(enemy, g, 'Enemy team (' + (winTeam ? 'loss' : 'win') + ')') + '</div>' : '') +
     '</div>';
 }
 
@@ -694,8 +695,8 @@ const FILTERS = {
   all: ['All games', () => true],
   win: ['Wins', g => g.result === 'W'],
   loss: ['Losses', g => g.result === 'L'],
-  noj: ['Without the jungler', g => g.withJ !== 'Y'],
-  withj: ['With the jungler', g => g.withJ === 'Y'],
+  noj: ['Without ilikecrabs', g => g.withJ !== 'Y'],
+  withj: ['With ilikecrabs', g => g.withJ === 'Y'],
   off: ['Off-role', g => g.offRole === 'Y']
 };
 function renderChips() {
@@ -744,7 +745,7 @@ function wire() {
   const msgs = [
     'Application received. Estimated response time: after you stop dying.',
     'Still reviewing. Your first application was a feeding game.',
-    'Applications are closed. The position is, for now, held by someone with a 36% win rate.'
+    'Applications are closed. The position is, for now, held by ilikecrabs.'
   ];
   let m = 0;
   $('apply').addEventListener('click', () => { $('applyMsg').textContent = msgs[m % msgs.length]; m++; });
@@ -774,7 +775,7 @@ async function get(url) {
     $('status').remove();
     $('app').hidden = false;
   } catch (e) {
-    $('status').innerHTML = 'Couldn\'t load her stats.<small>Check that the Google Sheet tabs are still published to the web as CSV, then refresh. (' + esc(e.message) + ')</small>';
+    $('status').innerHTML = 'Couldn\'t load your stats.<small>Check that the Google Sheet tabs are still published to the web as CSV, then refresh. (' + esc(e.message) + ')</small>';
   }
 })();
 </script>
