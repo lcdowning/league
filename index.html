@@ -104,6 +104,10 @@ p{margin:0}
 .legend .w::before{background:var(--teal);border-radius:50%}
 .legend .l::before{background:var(--red);border-radius:50%}
 .legend .p::before{width:18px;height:0;border-top:2px dashed var(--gold);vertical-align:3px;background:none}
+.legend .pr::before{width:18px;height:0;border-top:2px dashed var(--red);vertical-align:3px;background:none}
+.line.red{stroke:var(--red)}
+.derank-text{color:#c9c3b3;max-width:78ch;margin-bottom:6px}
+.derank-text b{color:#F5B8C0;font-weight:600}
 .line{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s cubic-bezier(.3,.6,.2,1) .15s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 
@@ -251,6 +255,13 @@ footer b{color:var(--gold)}
       </section>
     </div>
 
+    <section class="panel bad" id="derankSection" aria-labelledby="h-derank">
+      <div class="panel-head"><h2 id="h-derank">Forecast: ilikecrabs#NA1</h2><span class="sub" id="derankSub"></span></div>
+      <p class="derank-text" id="derankText"></p>
+      <div class="chart-wrap" id="derankWrap"></div>
+      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="pr">Projected derank</span></div>
+    </section>
+
     <div class="cols">
       <section class="panel" aria-labelledby="h-split">
         <div class="panel-head"><h2 id="h-split">Win rate by lobby</h2></div>
@@ -313,8 +324,12 @@ footer b{color:var(--gold)}
 const CFG = {
   GAMES_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=750229571&single=true&output=csv',
   PLAYERS_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=234757478&single=true&output=csv',
-  // Climb model. Starts at Diamond IV 0 LP. Change these to taste.
-  START_LP: 2400, WIN_LP: 25, LOSS_LP: 12,
+  // Climb model. Her real rank right now is Gold II 0 LP (1400 on this scale: Iron IV = 0, +100 per division).
+  // The 30-game history is built backwards from that, using the LP per win and loss below.
+  NOW_LP: 1400, WIN_LP: 30, LOSS_LP: 10,
+  PROJ_WINDOW: 10, // the projection uses her last N games
+  // Forecast for ilikecrabs. Real rank Gold IV 80 LP = 1280. LP per win and loss in games in her lobby.
+  YOU: { NOW_LP: 1280, WIN_LP: 8, LOSS_LP: 30, FLOOR: 0 },
   MASTER: 2800, GRANDMASTER: 3200, CHALLENGER: 3600,
   // The note at the top of the page. One string per paragraph.
   NOTE: [
@@ -397,10 +412,12 @@ function buildPlayers(rows) {
 }
 
 function buildClimb(games, cfg) {
-  let lp = cfg.START_LP;
+  const changeOf = g => hasNum(g.lpChange) ? num(g.lpChange) : (g.result === 'W' ? cfg.WIN_LP : -cfg.LOSS_LP);
+  const total = games.reduce((s, g) => s + changeOf(g), 0);
+  let lp = cfg.NOW_LP != null ? cfg.NOW_LP - total : cfg.START_LP;
   const pts = [{ i: 0, lp, change: 0, g: null }];
   games.forEach((g, i) => {
-    const change = hasNum(g.lpChange) ? num(g.lpChange) : (g.result === 'W' ? cfg.WIN_LP : -cfg.LOSS_LP);
+    const change = changeOf(g);
     lp = hasNum(g.lpAfter) ? num(g.lpAfter) : lp + change;
     pts.push({ i: i + 1, lp, change, g });
   });
@@ -416,8 +433,9 @@ function rankOf(lp, cfg) {
   return { tier: TIERS[t], div: DIVS[d], lp: lp % 100, label: TIERS[t] + ' ' + DIVS[d] + ' ' + (lp % 100) + ' LP' };
 }
 function projectETA(pts, games, cfg, today) {
-  const last = pts[pts.length - 1].lp, start = pts[0].lp, nG = games.length;
-  const net = nG ? (last - start) / nG : 0;
+  const last = pts[pts.length - 1].lp, nG = games.length;
+  const win = Math.max(1, Math.min(cfg.PROJ_WINDOW || nG, nG));
+  const net = nG ? (last - pts[nG - win].lp) / win : 0;
   if (last >= cfg.CHALLENGER) return { done: true, gamesToGo: 0, net };
   if (net <= 0) return { done: false, never: true, net };
   const gamesToGo = Math.ceil((cfg.CHALLENGER - last) / net);
@@ -430,6 +448,35 @@ function projectETA(pts, games, cfg, today) {
   const base = today && today > lastDate ? today : lastDate;
   const eta = new Date(base); eta.setDate(eta.getDate() + days);
   return { done: false, gamesToGo, net, gpd, days, eta };
+}
+
+function paceOf(list) {
+  const lastDate = list[list.length - 1].dateObj;
+  const wStart = new Date(lastDate); wStart.setDate(wStart.getDate() - 13);
+  const recent = list.filter(g => g.dateObj >= wStart);
+  const span = Math.max(1, Math.round((lastDate - recent[0].dateObj) / 864e5) + 1);
+  return Math.max(0.5, recent.length / span);
+}
+// ilikecrabs: LP over the games in her lobby, built backwards from his real rank, then projected to the floor.
+function buildDerank(games, cfg, today) {
+  const y = cfg.YOU, shared = games.filter(g => g.withJ === 'Y'), n = shared.length;
+  if (!n) return { n: 0 };
+  const changes = shared.map(g => g.result === 'W' ? y.WIN_LP : -y.LOSS_LP);
+  const total = changes.reduce((a, b) => a + b, 0);
+  let lp = y.NOW_LP - total;
+  const pts = [{ i: 0, lp, g: null }];
+  shared.forEach((g, i) => { lp += changes[i]; pts.push({ i: i + 1, lp, g }); });
+  const floor = y.FLOOR || 0, net = total / n;
+  const out = { n, pts, net, floor, nowLP: y.NOW_LP, startLP: pts[0].lp, never: true };
+  if (net < 0 && y.NOW_LP > floor) {
+    const toGo = Math.ceil((y.NOW_LP - floor) / -net);
+    const gpd = paceOf(shared);
+    const lastDate = shared[n - 1].dateObj;
+    const base = today && today > lastDate ? today : lastDate;
+    const eta = new Date(base); eta.setDate(eta.getDate() + Math.ceil(toGo / gpd));
+    Object.assign(out, { never: false, toGo, gpd, eta });
+  }
+  return out;
 }
 
 function computeStats(games, pbg) {
@@ -457,6 +504,7 @@ function computeStats(games, pbg) {
   S.jDmg = avg(withJ, g => g.jdmg); S.jVis = avg(withJ, g => g.jvis);
   S.jKDA = (sum(withJ, g => g.jk) + sum(withJ, g => g.ja)) / Math.max(1, sum(withJ, g => g.jd));
   S.worstJ = best(withJ, g => g.jd);
+  S.massive = new Set(withJ.filter(g => g.result === 'L').sort((a, b) => b.jd - a.jd).slice(0, 3).map(g => g.id));
   S.dmgPct = S.avgDmg ? S.jDmg / S.avgDmg * 100 : 0;
   const you = [], allies = [];
   games.forEach(g => (pbg[g.id] || []).forEach(p => {
@@ -550,7 +598,8 @@ function emblemSVG(rk) {
 
 function renderHero(pts, proj) {
   const last = pts[pts.length - 1].lp, rk = rankOf(last, CFG);
-  const pct = Math.max(0, Math.min(100, (last - CFG.START_LP) / (CFG.CHALLENGER - CFG.START_LP) * 100));
+  const r0 = rankOf(pts[0].lp, CFG), start = pts[0].lp;
+  const pct = Math.max(0, Math.min(100, (last - start) / (CFG.CHALLENGER - start) * 100));
   if (proj.done) {
     $('eta').textContent = 'You hit Challenger. Take a screenshot.';
     $('etaSub').textContent = 'The only thing left to climb is the leaderboard.';
@@ -563,7 +612,7 @@ function renderHero(pts, proj) {
   }
   $('emblem').innerHTML = emblemSVG(rk) +
     '<div class="road"><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
-    '<div class="cap"><span>' + esc(rankOf(CFG.START_LP, CFG).label.replace(' 0 LP', '')) + '</span><span>Challenger</span></div></div>';
+    '<div class="cap"><span>' + esc(r0.tier + (r0.div ? ' ' + r0.div : '')) + '</span><span>Challenger</span></div></div>';
 }
 
 function renderNote() {
@@ -666,6 +715,37 @@ function renderFlex(S) {
   ).join('') : '<p class="empty">No off-role games yet.</p>';
 }
 
+function renderDerank(d) {
+  const sec = $('derankSection');
+  if (!d || !d.n) { sec.hidden = true; return; }
+  const W = 1000, H = 300, pl = 112, pr = 30, pt = 28, pb = 24;
+  const pts = d.pts, n = d.n, extra = d.never ? 12 : d.toGo, xMax = n + extra;
+  const lps = pts.map(p => p.lp);
+  const yMin = d.floor, yMax = Math.ceil((Math.max.apply(null, lps) + 80) / 100) * 100;
+  const x = i => pl + (i / xMax) * (W - pl - pr);
+  const y = v => pt + (1 - (v - yMin) / (yMax - yMin)) * (H - pt - pb);
+  const endLP = d.never ? lps[n] : yMin;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Projected LP for ilikecrabs, falling from ' + esc(rankOf(d.nowLP, CFG).label) + ' to ' + esc(rankOf(d.floor, CFG).tier + ' ' + rankOf(d.floor, CFG).div) + '">';
+  for (let v = Math.ceil(yMin / 400) * 400; v <= yMax; v += 400) {
+    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#2a2233" stroke-width="1" stroke-dasharray="3 5"/>';
+    s += '<text x="' + (pl - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + gridLabel(v) + '</text>';
+  }
+  s += '<line x1="' + x(n) + '" y1="' + y(lps[n]) + '" x2="' + x(xMax) + '" y2="' + y(endLP) + '" stroke="#E84057" stroke-width="2.2" stroke-dasharray="7 6"/>';
+  if (!d.never) {
+    s += '<circle cx="' + x(xMax) + '" cy="' + y(endLP) + '" r="6" fill="#06111f" stroke="#E84057" stroke-width="2"/>';
+    s += '<text x="' + (x(xMax) - 12) + '" y="' + (y(endLP) - 12) + '" text-anchor="end" style="fill:#F5B8C0">Iron IV, around ' + fmtDate(d.eta, true) + '</text>';
+  }
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + x(p.i).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ');
+  s += '<path class="line red" pathLength="1" d="' + path + '"/>';
+  pts.forEach(p => { if (p.g) s += '<circle cx="' + x(p.i).toFixed(1) + '" cy="' + y(p.lp).toFixed(1) + '" r="4" fill="' + (p.g.result === 'W' ? '#0AC8B9' : '#E84057') + '" stroke="#06111f" stroke-width="1.2"/>'; });
+  s += '</svg>';
+  $('derankWrap').innerHTML = s;
+  $('derankSub').textContent = rankOf(d.startLP, CFG).label + ' to ' + rankOf(d.nowLP, CFG).label + ' over ' + n + ' games in your lobby';
+  $('derankText').innerHTML = d.never
+    ? 'Net LP is holding steady for ilikecrabs. Suspicious.'
+    : 'Current rank: <b>' + esc(rankOf(d.nowLP, CFG).label) + '</b>. At ' + f1(-d.net) + ' LP lost per game in your lobby, ilikecrabs#NA1 reaches <b>Iron IV</b> in about ' + d.toGo + ' games, around ' + fmtDate(d.eta) + '. Confidence: high. This assumes current form continues, which it will.';
+}
+
 const ORDER = r => { const i = ROLE_ORDER.indexOf(r); return i < 0 ? 9 : i; };
 function playersTable(ps, g, title) {
   if (!ps.length) return '';
@@ -685,7 +765,7 @@ function detailHTML(g, i) {
   const ally = ps.filter(p => p.side_vs_her === 'ally'), enemy = ps.filter(p => p.side_vs_her !== 'ally');
   const winTeam = g.result === 'W';
   return '<div class="detail-in"><p class="hl">' + esc(highlightFor(g, PBG, i)) + '</p>' +
-    (g.result === 'L' && g.cause ? '<p class="cause">Cause of loss: ' + esc(String(g.cause).replace(/^jungle/i, 'ilikecrabs')) + '</p>' : '') +
+    (g.result === 'L' && g.cause ? '<p class="cause">Cause of loss: ' + (STATS && STATS.massive.has(g.id) && /jungle/i.test(g.cause) ? '<b>MASSIVE jungle diff</b>' : esc(g.cause)) + '</p>' : '') +
     '<p class="sub">' + g.len + ' minutes, patch ' + esc(g.patch || '') + '</p>' +
     (ps.length ? '<div class="teams">' + playersTable(ally, g, 'Your team (' + (winTeam ? 'win' : 'loss') + ')') + playersTable(enemy, g, 'Enemy team (' + (winTeam ? 'loss' : 'win') + ')') + '</div>' : '') +
     '</div>';
@@ -770,6 +850,7 @@ async function get(url) {
     $('goodList').innerHTML = ins.good.map(t => '<li>' + t + '</li>').join('');
     $('badList').innerHTML = ins.bad.map(t => '<li>' + t + '</li>').join('');
     renderSplit(STATS); renderAwards(STATS); renderFlex(STATS);
+    renderDerank(buildDerank(GAMES, CFG, new Date()));
     renderChips(); renderLog(); wire();
     $('asof').textContent = 'Data through ' + fmtDate(GAMES[GAMES.length - 1].dateObj) + ', ' + GAMES.length + ' ranked games';
     $('status').remove();
