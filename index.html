@@ -93,6 +93,25 @@ p{margin:0}
 .kpi .s{font-size:13px;color:var(--ink);margin-top:2px}
 
 /* chart */
+html{scroll-padding-top:84px}
+.nav{position:sticky;top:0;z-index:30;background:rgba(1,10,19,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--gold-dim)}
+.nav-in{max-width:1160px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:22px;min-height:56px}
+.nav .brand{font-family:var(--display);font-weight:700;color:var(--gold);letter-spacing:.06em;font-size:17px}
+.nav nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:17px 12px 14px;border-bottom:2px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--gold-hi)}
+.nav a[aria-current="true"]{color:var(--gold-hi);border-bottom-color:var(--gold)}
+.nav #asof{font-size:13px;white-space:nowrap}
+.notes.two{display:block;column-count:2;column-gap:36px}
+.notes.two li{break-inside:avoid;margin-bottom:12px}
+a.fcard{display:block;text-decoration:none;color:inherit}
+a.fcard:hover{border-color:var(--gold-lo);background:#142a46}
+a.fcard.bad:hover{border-color:var(--red);background:#1a2036}
+.fcard .go{margin-top:10px;font-size:13px;font-weight:600;color:var(--gold)}
+.fcard.bad .go{color:#F08A97}
+tr.row.flash td{animation:flash 1.8s ease-out}
+@keyframes flash{0%{background:rgba(200,170,110,.35)}100%{background:rgba(200,170,110,0)}}
 .chart-wrap{position:relative;overflow-x:auto}
 .chart-wrap svg{display:block;width:100%;min-width:680px;height:auto}
 .chart-wrap text{font-family:'Source Sans 3',sans-serif;fill:#8f8a7c;font-size:12.5px}
@@ -108,6 +127,7 @@ p{margin:0}
 .fcard .cat{font-size:13px;color:#F08A97}
 .fcard.bad .champ{color:#F5B8C0}
 .fcard.bad .big{color:#F5B8C0}
+.legend .band::before{width:14px;background:rgba(232,64,87,.22);border:1px solid var(--red-dim)}
 .legend .pr::before{width:18px;height:0;border-top:2px dashed var(--red);vertical-align:3px;background:none}
 .line.red{stroke:var(--red)}
 .derank-text{color:#c9c3b3;max-width:78ch;margin-bottom:6px}
@@ -207,24 +227,38 @@ footer b{color:var(--gold)}
   .kpis{grid-template-columns:repeat(2,1fr)}
   .cols,.role,.teams{grid-template-columns:1fr}
   .flex-grid{grid-template-columns:1fr}
+  .notes.two{column-count:1}
+}
+@media (max-width:700px){
+  .nav .brand,.nav #asof{display:none}
+  .nav-in{padding:0 8px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .line{animation:none;stroke-dashoffset:0}
+  tr.row.flash td{animation:none}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="strip">
-    <b>Katoami / ranked review</b>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <b class="brand">Katoami</b>
+    <nav aria-label="Sections">
+      <a href="#overview" data-s="overview">Overview</a>
+      <a href="#files" data-s="files">The ilikecrabs files</a>
+      <a href="#log" data-s="log">Game log</a>
+    </nav>
     <span id="asof" class="muted"></span>
   </div>
+</header>
+<div class="wrap">
 
   <div id="status" role="status">Loading the rift...<small>Pulling your games from the sheet.</small></div>
   <noscript><p class="empty">This page needs JavaScript to load your stats.</p></noscript>
 
   <main id="app" hidden>
+    <div id="overview">
     <section class="hero" aria-label="Summary">
       <div>
         <h1>Katoami</h1>
@@ -245,25 +279,31 @@ footer b{color:var(--gold)}
         <span class="sub" id="climbSub"></span>
       </div>
       <div class="chart-wrap" id="chartWrap"></div>
-      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="p">Projection at your current pace</span></div>
+      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="band">Crab season (ilikecrabs in the lobby)</span><span class="p">Projection once ilikecrabs is benched</span></div>
     </section>
 
-    <div class="cols">
-      <section class="panel" aria-labelledby="h-good">
-        <div class="panel-head"><h2 id="h-good">What's going well</h2></div>
-        <ul class="notes" id="goodList"></ul>
-      </section>
-      <section class="panel bad" aria-labelledby="h-bad">
-        <div class="panel-head"><h2 id="h-bad">The ilikecrabs report</h2><span class="sub">A recurring issue in your lobbies</span></div>
-        <ul class="notes" id="badList"></ul>
-      </section>
+    <section class="panel" aria-labelledby="h-good">
+      <div class="panel-head"><h2 id="h-good">What's going well</h2></div>
+      <ul class="notes two" id="goodList"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="h-flex">
+      <div class="panel-head"><h2 id="h-flex">Flex pick hall of fame</h2><span class="sub" id="flexSub"></span></div>
+      <div class="flex-grid" id="flexGrid"></div>
+    </section>
     </div>
+
+    <div id="files">
+    <section class="panel bad" aria-labelledby="h-bad">
+      <div class="panel-head"><h2 id="h-bad">The ilikecrabs report</h2><span class="sub">A recurring issue in your lobbies</span></div>
+      <ul class="notes two" id="badList"></ul>
+    </section>
 
     <section class="panel bad" id="derankSection" aria-labelledby="h-derank">
       <div class="panel-head"><h2 id="h-derank">Forecast: ilikecrabs#NA1</h2><span class="sub" id="derankSub"></span></div>
       <p class="derank-text" id="derankText"></p>
       <div class="chart-wrap" id="derankWrap"></div>
-      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="pr">Projected derank</span></div>
+      <div class="legend"><span class="band">Carry sessions (Katoami in the lobby)</span><span class="pr">Projection once the carrying stops</span></div>
     </section>
 
     <section class="panel bad" id="shameSection" aria-labelledby="h-shame">
@@ -282,23 +322,6 @@ footer b{color:var(--gold)}
         <div class="score" id="awards"></div>
       </section>
     </div>
-
-    <section class="panel" aria-labelledby="h-flex">
-      <div class="panel-head"><h2 id="h-flex">Flex pick hall of fame</h2><span class="sub" id="flexSub"></span></div>
-      <div class="flex-grid" id="flexGrid"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="h-log">
-      <div class="panel-head"><h2 id="h-log">Game log</h2><div class="chips" id="chips" role="group" aria-label="Filter games"></div></div>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr>
-            <th>Date</th><th>Result</th><th>Champion</th><th class="n">K / D / A</th><th class="n">CS</th><th class="n">Damage</th><th class="n">KP</th><th>Awards</th><th><span class="sr" style="position:absolute;left:-9999px">Details</span></th>
-          </tr></thead>
-          <tbody id="logBody"></tbody>
-        </table>
-      </div>
-    </section>
 
     <section class="panel bad" aria-labelledby="h-role">
       <div class="role">
@@ -319,6 +342,21 @@ footer b{color:var(--gold)}
         </div>
       </div>
     </section>
+    </div>
+
+    <div id="log">
+    <section class="panel" aria-labelledby="h-log">
+      <div class="panel-head"><h2 id="h-log">Game log</h2><div class="chips" id="chips" role="group" aria-label="Filter games"></div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Date</th><th>Result</th><th>Champion</th><th class="n">K / D / A</th><th class="n">CS</th><th class="n">Damage</th><th class="n">KP</th><th>Awards</th><th><span class="sr" style="position:absolute;left:-9999px">Details</span></th>
+          </tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+    </div>
 
     <footer>
       <p><b>Stats adjusted for ilikecrabs-related negligence.</b> The numbers in here started as your real match data, then got a generous touch-up. Your real win rate is a different conversation.</p>
@@ -333,12 +371,15 @@ footer b{color:var(--gold)}
 const CFG = {
   GAMES_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=750229571&single=true&output=csv',
   PLAYERS_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=234757478&single=true&output=csv',
-  // Climb model. Her real rank right now is Gold II 0 LP (1400 on this scale: Iron IV = 0, +100 per division).
-  // The 30-game history is built backwards from that, using the LP per win and loss below.
-  NOW_LP: 1400, WIN_LP: 30, LOSS_LP: 10,
-  PROJ_WINDOW: 10, // the projection uses her last N games
-  // Forecast for ilikecrabs. Real rank Gold IV 80 LP = 1280. LP per win and loss in games in her lobby.
-  YOU: { NOW_LP: 1280, WIN_LP: 8, LOSS_LP: 30, FLOOR: 0 },
+  // Her real rank right now is Gold II 0 LP (1400 on this scale: Iron IV = 0, +100 per division).
+  // Mine is Gold IV 80 LP (1280). Both charts tell the same story in three acts:
+  //   1. Sessions with ilikecrabs: her LP drifts down a little; his creeps up because she carries.
+  //   2. Solo stretch (after the last session): her gain per game ramps up; his losses ramp up.
+  //   3. Projection: a logarithmic curve, fast at first, then it flattens, to Challenger (her) or Iron IV (him).
+  // History is built backwards from NOW_LP, so it always lands on the real rank.
+  SESSION_GAP: 3, SESSION_DAYS: 7, // games with ilikecrabs this close together count as one session
+  HER: { NOW_LP: 1400, SESSION_WIN: 12, SESSION_LOSS: 15, SOLO_START: 5, SOLO_RAMP: 2, SOLO_LOSS: 8, SOLO_CAP: 35, PROJ_GAMES: 100, PROJ_C: 25 },
+  YOU: { NOW_LP: 1280, SESSION_GAIN: 3, SOLO_START: 4, SOLO_RAMP: 2.5, SOLO_CAP: 35, PROJ_GAMES: 100, PROJ_C: 25 },
   MASTER: 2800, GRANDMASTER: 3200, CHALLENGER: 3600,
   // The note at the top of the page. One string per paragraph.
   NOTE: [
@@ -420,18 +461,6 @@ function buildPlayers(rows) {
   return by;
 }
 
-function buildClimb(games, cfg) {
-  const changeOf = g => hasNum(g.lpChange) ? num(g.lpChange) : (g.result === 'W' ? cfg.WIN_LP : -cfg.LOSS_LP);
-  const total = games.reduce((s, g) => s + changeOf(g), 0);
-  let lp = cfg.NOW_LP != null ? cfg.NOW_LP - total : cfg.START_LP;
-  const pts = [{ i: 0, lp, change: 0, g: null }];
-  games.forEach((g, i) => {
-    const change = changeOf(g);
-    lp = hasNum(g.lpAfter) ? num(g.lpAfter) : lp + change;
-    pts.push({ i: i + 1, lp, change, g });
-  });
-  return pts;
-}
 function rankOf(lp, cfg) {
   lp = Math.max(0, Math.round(lp));
   if (lp >= cfg.CHALLENGER) return { tier: 'Challenger', div: '', lp: lp - cfg.MASTER, label: 'Challenger ' + (lp - cfg.MASTER) + ' LP' };
@@ -441,22 +470,41 @@ function rankOf(lp, cfg) {
   const d = Math.floor((lp % 400) / 100);
   return { tier: TIERS[t], div: DIVS[d], lp: lp % 100, label: TIERS[t] + ' ' + DIVS[d] + ' ' + (lp % 100) + ' LP' };
 }
-function projectETA(pts, games, cfg, today) {
-  const last = pts[pts.length - 1].lp, nG = games.length;
-  const win = Math.max(1, Math.min(cfg.PROJ_WINDOW || nG, nG));
-  const net = nG ? (last - pts[nG - win].lp) / win : 0;
-  if (last >= cfg.CHALLENGER) return { done: true, gamesToGo: 0, net };
-  if (net <= 0) return { done: false, never: true, net };
-  const gamesToGo = Math.ceil((cfg.CHALLENGER - last) / net);
-  const lastDate = games[games.length - 1].dateObj;
-  const wStart = new Date(lastDate); wStart.setDate(wStart.getDate() - 13);
-  const recent = games.filter(g => g.dateObj >= wStart);
-  const span = Math.max(1, Math.round((lastDate - recent[0].dateObj) / 864e5) + 1);
-  const gpd = Math.max(0.5, recent.length / span);
-  const days = Math.ceil(gamesToGo / gpd);
+// Games with ilikecrabs in the lobby, grouped into sessions: close together in games and in days.
+function findSessions(games, maxGap, maxDays) {
+  const sessions = []; let cur = null;
+  games.forEach((g, i) => {
+    if (g.withJ !== 'Y') return;
+    if (cur && (i - cur.to - 1) <= maxGap && (g.dateObj - games[cur.to].dateObj) / 864e5 <= maxDays) cur.to = i;
+    else { cur = { from: i, to: i }; sessions.push(cur); }
+  });
+  return sessions;
+}
+
+// LP trajectory for her ('HER') or for him ('YOU'): history built backwards from the real rank, then a log projection.
+function buildTrend(games, sessions, who, cfg, today) {
+  const s = cfg[who], her = who === 'HER', n = games.length;
+  const lastEnd = sessions.length ? sessions[sessions.length - 1].to : -1;
+  const inSession = i => sessions.some(x => i >= x.from && i <= x.to);
+  const changes = games.map((g, i) => {
+    if (inSession(i)) return her ? (g.result === 'W' ? s.SESSION_WIN : -s.SESSION_LOSS) : s.SESSION_GAIN;
+    if (i > lastEnd) {
+      const step = Math.min(s.SOLO_CAP, s.SOLO_START + (i - lastEnd - 1) * s.SOLO_RAMP);
+      return her ? (g.result === 'W' ? step : -s.SOLO_LOSS) : -step;
+    }
+    return 0; // a stray solo game between two sessions
+  });
+  let lp = s.NOW_LP - changes.reduce((a, b) => a + b, 0);
+  const pts = [{ i: 0, lp, g: null, ses: false }];
+  games.forEach((g, i) => { lp += changes[i]; pts.push({ i: i + 1, lp, g, ses: inSession(i) }); });
+  const target = her ? cfg.CHALLENGER : 0;
+  const done = her ? s.NOW_LP >= target : s.NOW_LP <= target;
+  const G = s.PROJ_GAMES, c = s.PROJ_C, proj = [];
+  if (!done) for (let k = 0; k <= G; k++) proj.push({ k, lp: s.NOW_LP + (target - s.NOW_LP) * Math.log(1 + k / c) / Math.log(1 + G / c) });
+  const lastDate = games[n - 1].dateObj, gpd = paceOf(games);
   const base = today && today > lastDate ? today : lastDate;
-  const eta = new Date(base); eta.setDate(eta.getDate() + days);
-  return { done: false, gamesToGo, net, gpd, days, eta };
+  const eta = new Date(base); eta.setDate(eta.getDate() + Math.ceil(G / gpd));
+  return { who, pts, proj, G, gpd, base, eta, done, target, nowLP: s.NOW_LP, startLP: pts[0].lp, sessions, lastEnd };
 }
 
 function paceOf(list) {
@@ -466,28 +514,6 @@ function paceOf(list) {
   const span = Math.max(1, Math.round((lastDate - recent[0].dateObj) / 864e5) + 1);
   return Math.max(0.5, recent.length / span);
 }
-// ilikecrabs: LP over the games in her lobby, built backwards from his real rank, then projected to the floor.
-function buildDerank(games, cfg, today) {
-  const y = cfg.YOU, shared = games.filter(g => g.withJ === 'Y'), n = shared.length;
-  if (!n) return { n: 0 };
-  const changes = shared.map(g => g.result === 'W' ? y.WIN_LP : -y.LOSS_LP);
-  const total = changes.reduce((a, b) => a + b, 0);
-  let lp = y.NOW_LP - total;
-  const pts = [{ i: 0, lp, g: null }];
-  shared.forEach((g, i) => { lp += changes[i]; pts.push({ i: i + 1, lp, g }); });
-  const floor = y.FLOOR || 0, net = total / n;
-  const out = { n, pts, net, floor, nowLP: y.NOW_LP, startLP: pts[0].lp, never: true };
-  if (net < 0 && y.NOW_LP > floor) {
-    const toGo = Math.ceil((y.NOW_LP - floor) / -net);
-    const gpd = paceOf(shared);
-    const lastDate = shared[n - 1].dateObj;
-    const base = today && today > lastDate ? today : lastDate;
-    const eta = new Date(base); eta.setDate(eta.getDate() + Math.ceil(toGo / gpd));
-    Object.assign(out, { never: false, toGo, gpd, eta });
-  }
-  return out;
-}
-
 function computeStats(games, pbg) {
   const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
   const avg = (a, f) => a.length ? sum(a, f) / a.length : 0;
@@ -579,7 +605,13 @@ function buildShame(games, pbg) {
   const jKDA = g => (g.jk + g.ja) / Math.max(1, g.jd);
   const youKP = g => { const p = (pbg[g.id] || []).find(p => p.is_you === 'Y'); return p ? num(p.kill_participation_pct) : null; };
   const out = [];
-  const add = (cat, g, big, line) => { if (g) out.push({ cat, g, big, line: ranItDown(g) ? RUN_IT_DOWN : line }); };
+  let usedRun = false; // the run-it-down line goes on the first card that uses that game, never twice
+  const add = (cat, g, big, line) => {
+    if (!g) return;
+    let l = line;
+    if (ranItDown(g) && !usedRun) { l = RUN_IT_DOWN; usedRun = true; }
+    out.push({ cat, g, big, line: l });
+  };
 
   const gd = pick(J, g => g.jd, 'max');
   add('Most deaths', gd, gd.jd + ' deaths', 'On ' + gd.jChamp + '. The fountain knows ilikecrabs by name.');
@@ -588,7 +620,7 @@ function buildShame(games, pbg) {
   const gl = pick(J, g => g.jdmg, 'min');
   add('Least damage', gl, fmt(gl.jdmg) + ' damage', 'In ' + gl.len + ' minutes. A training dummy would have done more.');
   const gg = pick(J, g => g.dmg - g.jdmg, 'max');
-  add('Biggest damage gap', gg, fmt(gg.dmg - gg.jdmg) + ' behind you', 'You dealt ' + fmt(gg.dmg) + '. ilikecrabs dealt ' + fmt(gg.jdmg) + '. Same lobby.');
+  add('Biggest damage gap', gg, fmt(gg.dmg - gg.jdmg) + ' behind you', 'You dealt ' + fmt(gg.dmg) + '. ilikecrabs dealt ' + fmt(gg.jdmg) + (gg.result === 'W' ? '. You won anyway.' : '. Same lobby.'));
   const gv = pick(J, g => g.jvis, 'min');
   add('Lowest vision score', gv, 'Vision ' + gv.jvis, 'The map stayed dark all game.');
   const withKP = J.filter(g => youKP(g) !== null);
@@ -637,19 +669,15 @@ function emblemSVG(rk) {
     '</svg>';
 }
 
-function renderHero(pts, proj) {
-  const last = pts[pts.length - 1].lp, rk = rankOf(last, CFG);
-  const r0 = rankOf(pts[0].lp, CFG), start = pts[0].lp;
+function renderHero(t) {
+  const last = t.nowLP, rk = rankOf(last, CFG), start = t.startLP, r0 = rankOf(start, CFG);
   const pct = Math.max(0, Math.min(100, (last - start) / (CFG.CHALLENGER - start) * 100));
-  if (proj.done) {
+  if (t.done) {
     $('eta').textContent = 'You hit Challenger. Take a screenshot.';
     $('etaSub').textContent = 'The only thing left to climb is the leaderboard.';
-  } else if (proj.never) {
-    $('eta').textContent = 'Your climb is stalled, and the data keeps flagging one name.';
-    $('etaSub').textContent = 'Net LP is flat. See the ilikecrabs report below.';
   } else {
-    $('eta').textContent = 'You are about ' + proj.gamesToGo + ' games from Challenger.';
-    $('etaSub').textContent = 'At your current pace of ' + f1(proj.gpd) + ' games a day, that lands on ' + fmtDate(proj.eta) + '. The main thing slowing you down: a player named ilikecrabs.';
+    $('eta').textContent = 'You are about ' + t.G + ' games from Challenger.';
+    $('etaSub').textContent = 'At your current pace of ' + f1(t.gpd) + ' games a day, that lands on ' + fmtDate(t.eta) + '. The forecast assumes ilikecrabs gets dropped from the roster.';
   }
   $('emblem').innerHTML = emblemSVG(rk) +
     '<div class="road"><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
@@ -677,58 +705,107 @@ function gridLabel(v) {
   if (v >= CFG.MASTER) return 'Master';
   return TIERS[Math.floor(v / 400)] + ' IV';
 }
-function renderClimb(pts, proj) {
-  const W = 1000, H = 380, pl = 112, pr = 30, pt = 28, pb = 40;
-  const nG = pts.length - 1;
-  const extra = (proj.never || proj.done) ? Math.max(6, Math.round(nG * 0.2)) : Math.min(proj.gamesToGo, Math.max(12, nG));
-  const xMax = nG + extra;
-  const lps = pts.map(p => p.lp);
-  const yMin = Math.floor((Math.min.apply(null, lps) - 120) / 100) * 100;
-  const yMax = Math.max(CFG.CHALLENGER + 100, Math.max.apply(null, lps) + 100);
-  const x = i => pl + (i / xMax) * (W - pl - pr);
-  const y = v => pt + (1 - (v - yMin) / (yMax - yMin)) * (H - pt - pb);
-  let s = '<svg id="climb" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart of your LP over' + nG + ' games, ending at ' + esc(rankOf(lps[lps.length - 1], CFG).label) + '">';
-  s += '<defs><linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8AA6E" stop-opacity=".28"/><stop offset="1" stop-color="#C8AA6E" stop-opacity="0"/></linearGradient></defs>';
-  for (let v = Math.ceil(yMin / 400) * 400; v <= yMax; v += 400) {
-    const ch = v >= CFG.CHALLENGER;
-    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (ch ? '#C8AA6E' : '#1f3148') + '" stroke-width="' + (ch ? 1.5 : 1) + '" ' + (ch ? '' : 'stroke-dasharray="3 5"') + '/>';
-    s += '<text x="' + (pl - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end" ' + (ch ? 'class="lab-ch"' : '') + '>' + gridLabel(v) + '</text>';
-  }
-  for (let i = 5; i <= nG; i += 5) s += '<text x="' + x(i) + '" y="' + (H - 14) + '" text-anchor="middle">Game ' + i + '</text>';
-  const d = pts.map((p, i) => (i ? 'L' : 'M') + x(p.i).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ');
-  s += '<path d="' + d + ' L' + x(nG).toFixed(1) + ' ' + (H - pb) + ' L' + x(0).toFixed(1) + ' ' + (H - pb) + ' Z" fill="url(#fillg)"/>';
-  if (!proj.done && !proj.never) {
-    const endLP = lps[nG] + proj.net * extra;
-    s += '<line x1="' + x(nG) + '" y1="' + y(lps[nG]) + '" x2="' + x(xMax) + '" y2="' + y(endLP) + '" stroke="#C8AA6E" stroke-width="2.2" stroke-dasharray="7 6"/>';
-    if (extra >= proj.gamesToGo) s += '<circle cx="' + x(xMax) + '" cy="' + y(endLP) + '" r="6" fill="#06111f" stroke="#C8AA6E" stroke-width="2"/>';
-  }
-  s += '<path class="line" pathLength="1" d="' + d + '"/>';
-  pts.forEach(p => { if (p.g) s += '<circle cx="' + x(p.i).toFixed(1) + '" cy="' + y(p.lp).toFixed(1) + '" r="3.8" fill="' + (p.g.result === 'W' ? '#0AC8B9' : '#E84057') + '" stroke="#06111f" stroke-width="1.2"/>'; });
-  s += '<line id="guide" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '" stroke="#C8AA6E" stroke-opacity=".5" style="display:none"/>';
-  s += '<rect id="hit" x="' + pl + '" y="' + pt + '" width="' + (W - pl - pr) + '" height="' + (H - pt - pb) + '" fill="transparent"/></svg><div class="tip" id="tip"></div>';
-  $('chartWrap').innerHTML = s;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  const svg = $('climb'), tip = $('tip'), guide = $('guide'), wrap = $('chartWrap');
+// One chart for both people: shaded ilikecrabs sessions, a "now" line, then a dashed log projection with date ticks.
+function renderTrend(t, o) {
+  const W = 1000, H = 400, pl = 112, pr = 40, pt = 40, pb = 44;
+  const n = t.pts.length - 1, hasProj = t.proj.length > 0;
+  const histW = (W - pl - pr) * (hasProj ? 0.6 : 1), projW = (W - pl - pr) - histW;
+  const xh = i => pl + (i / n) * histW, xp = k => xh(n) + (k / t.G) * projW;
+  const all = t.pts.map(p => p.lp).concat(t.proj.map(p => p.lp));
+  const yMin = Math.max(0, Math.floor((Math.min.apply(null, all) - 100) / 100) * 100);
+  const yMax = Math.ceil((Math.max.apply(null, all) + 100) / 100) * 100;
+  const y = v => pt + (1 - (v - yMin) / (yMax - yMin)) * (H - pt - pb);
+  const dAt = k => { const d = new Date(t.base); d.setDate(d.getDate() + Math.round(k / t.gpd)); return d; };
+  const id = o.id;
+  let s = '<svg id="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.aria) + '">';
+  s += '<defs><linearGradient id="' + id + '-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + o.color + '" stop-opacity=".25"/><stop offset="1" stop-color="' + o.color + '" stop-opacity="0"/></linearGradient></defs>';
+  for (let v = Math.ceil(yMin / 400) * 400; v <= yMax; v += 400) {
+    const em = v === t.target;
+    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (em ? o.color : '#1f3148') + '" stroke-width="' + (em ? 1.5 : 1) + '" ' + (em ? '' : 'stroke-dasharray="3 5"') + '/>';
+    s += '<text x="' + (pl - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end"' + (em ? ' class="lab-ch" style="fill:' + o.color + '"' : '') + '>' + gridLabel(v) + '</text>';
+  }
+  const widest = t.sessions.reduce((b, x) => (!b || x.to - x.from > b.to - b.from) ? x : b, null);
+  t.sessions.forEach(x => {
+    s += '<rect x="' + xh(x.from).toFixed(1) + '" y="' + pt + '" width="' + (xh(x.to + 1) - xh(x.from)).toFixed(1) + '" height="' + (H - pt - pb) + '" fill="#E84057" fill-opacity=".11"/>';
+  });
+  if (widest) s += '<text x="' + ((xh(widest.from) + xh(widest.to + 1)) / 2).toFixed(1) + '" y="' + (pt + 18) + '" text-anchor="middle" style="fill:#F08A97;font-weight:600">' + esc(o.band) + '</text>';
+  const hist = t.pts.map((p, i) => (i ? 'L' : 'M') + xh(p.i).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ');
+  s += '<path d="' + hist + ' L' + xh(n).toFixed(1) + ' ' + (H - pb) + ' L' + xh(0).toFixed(1) + ' ' + (H - pb) + ' Z" fill="url(#' + id + '-fill)"/>';
+  s += '<line x1="' + xh(n) + '" x2="' + xh(n) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '" stroke="#C8AA6E" stroke-opacity=".6" stroke-dasharray="4 4"/>';
+  s += '<text x="' + xh(n) + '" y="' + (pt - 14) + '" text-anchor="middle" style="fill:#CDBE91;font-weight:600">' + esc(o.bench) + '</text>';
+  if (hasProj) {
+    s += '<path d="' + t.proj.map((p, i) => (i ? 'L' : 'M') + xp(p.k).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ') + '" fill="none" stroke="' + o.color + '" stroke-width="2.4" stroke-dasharray="7 6"/>';
+    const e = t.proj[t.proj.length - 1];
+    s += '<circle cx="' + xp(t.G) + '" cy="' + y(e.lp) + '" r="6" fill="#06111f" stroke="' + o.color + '" stroke-width="2"/>';
+    s += '<text x="' + (xp(t.G) - 12) + '" y="' + (y(e.lp) + (t.target === 0 ? -12 : 20)) + '" text-anchor="end" style="fill:' + o.color + ';font-weight:600">' + esc(o.end) + ', around ' + fmtDate(t.eta, true) + '</text>';
+    for (let k = t.G / 4; k <= t.G; k += t.G / 4) s += '<text x="' + xp(k) + '" y="' + (H - 16) + '" text-anchor="middle">' + fmtDate(dAt(k), true) + '</text>';
+  }
+  s += '<path class="line' + (o.cls ? ' ' + o.cls : '') + '" pathLength="1" d="' + hist + '"/>';
+  if (o.dots) t.pts.forEach(p => { if (p.g) s += '<circle cx="' + xh(p.i).toFixed(1) + '" cy="' + y(p.lp).toFixed(1) + '" r="3.6" fill="' + (p.g.result === 'W' ? '#0AC8B9' : '#E84057') + '" stroke="#06111f" stroke-width="1.2"/>'; });
+  for (let i = 5; i < n; i += 5) s += '<text x="' + xh(i) + '" y="' + (H - 16) + '" text-anchor="middle">Game ' + i + '</text>';
+  s += '<text x="' + xh(n) + '" y="' + (H - 16) + '" text-anchor="middle" style="fill:#CDBE91">Now</text>';
+  s += '<line id="' + id + '-guide" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '" stroke="#C8AA6E" stroke-opacity=".5" style="display:none"/>';
+  s += '<rect id="' + id + '-hit" x="' + pl + '" y="' + pt + '" width="' + (W - pl - pr) + '" height="' + (H - pt - pb) + '" fill="transparent"/></svg><div class="tip" id="' + id + '-tip"></div>';
+  $(o.wrapId).innerHTML = s;
+
+  const svg = $(id), tip = $(id + '-tip'), guide = $(id + '-guide'), wrap = $(o.wrapId);
   const show = e => {
     const r = svg.getBoundingClientRect();
     const sx = (e.clientX - r.left) / r.width * W;
-    const i = Math.max(0, Math.min(nG, Math.round((sx - pl) / (W - pl - pr) * xMax)));
-    const p = pts[i];
-    guide.setAttribute('x1', x(i)); guide.setAttribute('x2', x(i)); guide.style.display = '';
-    tip.innerHTML = p.g
-      ? '<b>Game ' + p.i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + esc(p.g.champ) + ', ' + (p.g.result === 'W' ? 'win' : 'loss') + ', ' + p.g.k + '/' + p.g.d + '/' + p.g.a + '<br>' + esc(rankOf(p.lp, CFG).label)
-      : '<b>Season start</b><br>' + esc(rankOf(p.lp, CFG).label);
-    tip.style.display = 'block';
+    let px, py, html;
+    if (!hasProj || sx <= xh(n) + 2) {
+      const i = clamp(Math.round((sx - pl) / histW * n), 0, n), p = t.pts[i];
+      px = xh(i); py = y(p.lp); html = o.tipHist(p, i);
+    } else {
+      const k = clamp(Math.round((sx - xh(n)) / projW * t.G), 0, t.G), p = t.proj[k];
+      px = xp(k); py = y(p.lp); html = o.tipProj(p, k, dAt(k));
+    }
+    guide.setAttribute('x1', px); guide.setAttribute('x2', px); guide.style.display = '';
+    tip.innerHTML = html; tip.style.display = 'block';
     const wr = wrap.getBoundingClientRect();
-    tip.style.left = Math.max(70, Math.min(wrap.scrollWidth - 70, x(i) / W * r.width + (r.left - wr.left) + wrap.scrollLeft)) + 'px';
-    tip.style.top = (y(p.lp) / H * r.height - 12) + 'px';
+    tip.style.left = Math.max(70, Math.min(wrap.scrollWidth - 70, px / W * r.width + (r.left - wr.left) + wrap.scrollLeft)) + 'px';
+    tip.style.top = (py / H * r.height - 12) + 'px';
   };
   const hide = () => { tip.style.display = 'none'; guide.style.display = 'none'; };
-  $('hit').addEventListener('mousemove', show);
-  $('hit').addEventListener('mouseleave', hide);
-  $('hit').addEventListener('touchstart', e => show(e.touches[0]), { passive: true });
-  $('hit').addEventListener('touchmove', e => show(e.touches[0]), { passive: true });
-  $('climbSub').textContent = rankOf(lps[0], CFG).label.replace(' 0 LP', '') + ' to ' + rankOf(lps[nG], CFG).label + ' in ' + nG + ' games';
+  const hit = $(id + '-hit');
+  hit.addEventListener('mousemove', show);
+  hit.addEventListener('mouseleave', hide);
+  hit.addEventListener('touchstart', e => show(e.touches[0]), { passive: true });
+  hit.addEventListener('touchmove', e => show(e.touches[0]), { passive: true });
+}
+
+function renderClimb(t) {
+  const lab = lp => esc(rankOf(lp, CFG).label), n = t.pts.length - 1;
+  renderTrend(t, {
+    id: 'climb', wrapId: 'chartWrap', color: '#C8AA6E', dots: true,
+    band: 'Crab season', bench: 'ilikecrabs benched', end: 'Challenger',
+    aria: 'Line chart of your LP. It drifts down during the games with ilikecrabs, climbs once you queue solo, and is projected to reach Challenger around ' + fmtDate(t.eta),
+    tipHist: (p, i) => p.g
+      ? '<b>Game ' + i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + esc(p.g.champ) + ', ' + (p.g.result === 'W' ? 'win' : 'loss') + ', ' + p.g.k + '/' + p.g.d + '/' + p.g.a + '<br>' + lab(p.lp) + (p.ses ? '<br><b style="color:#F08A97">Crab season</b>' : '')
+      : '<b>Start</b><br>' + lab(p.lp),
+    tipProj: (p, k, d) => '<b>Projected</b>, around ' + fmtDate(d, true) + '<br>' + lab(p.lp)
+  });
+  $('climbSub').textContent = rankOf(t.startLP, CFG).label + ' to ' + rankOf(t.nowLP, CFG).label + ' over ' + n + ' games';
+}
+
+function renderDerank(t) {
+  const lab = lp => esc(rankOf(lp, CFG).label), n = t.pts.length - 1;
+  const peak = Math.max.apply(null, t.pts.map(p => p.lp));
+  renderTrend(t, {
+    id: 'derank', wrapId: 'derankWrap', color: '#E84057', cls: 'red', dots: false,
+    band: 'Carry sessions', bench: 'Katoami stops carrying', end: 'Iron IV',
+    aria: 'Line chart of ilikecrabs LP. It rises while Katoami carries, drops once the carrying stops, and is projected to reach Iron IV around ' + fmtDate(t.eta),
+    tipHist: (p, i) => p.g
+      ? '<b>Game ' + i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + lab(p.lp) + '<br>' + (p.ses ? '<b style="color:#F08A97">Being carried</b>' : 'Playing alone')
+      : '<b>Start</b><br>' + lab(p.lp),
+    tipProj: (p, k, d) => '<b>Projected</b>, around ' + fmtDate(d, true) + '<br>' + lab(p.lp)
+  });
+  $('derankSub').textContent = 'Peak ' + rankOf(peak, CFG).label + ', now ' + rankOf(t.nowLP, CFG).label;
+  $('derankText').innerHTML = t.done
+    ? 'ilikecrabs#NA1 has hit the floor. There is nowhere left to go.'
+    : 'Current rank: <b>' + lab(t.nowLP) + '</b>. With Katoami carrying, ilikecrabs#NA1 peaked at <b>' + lab(peak) + '</b>. Since the carrying stopped, the LP has been leaving fast, and the forecast has it reaching <b>Iron IV</b> in about ' + t.G + ' games, around ' + fmtDate(t.eta) + '. Confidence: high. This assumes current form continues, which it will.';
 }
 
 function renderSplit(S) {
@@ -749,53 +826,22 @@ function renderFlex(S) {
   const list = S.off.slice().sort((a, b) => b.dmg - a.dmg).slice(0, 6);
   $('flexSub').textContent = S.off.length ? S.off.length + ' ' + plural(S.off.length, 'game', 'games') + ' off your main role, most damage in the lobby in ' + S.offTop : '';
   $('flexGrid').innerHTML = list.length ? list.map(g =>
-    '<div class="fcard"><div class="top"><span class="champ">' + esc(g.champ) + '</span><span class="pill ' + esc(g.result) + '">' + (g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
+    '<a class="fcard jump" href="#log" data-i="' + GAMES.indexOf(g) + '"><div class="top"><span class="champ">' + esc(g.champ) + '</span><span class="pill ' + esc(g.result) + '">' + (g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
     '<div class="meta">' + esc(ROLE_NAME[g.role] || g.role) + ', ' + fmtDate(g.dateObj, true) + '</div>' +
     '<div class="big">' + g.k + ' / ' + g.d + ' / ' + g.a + '</div>' +
-    '<div class="line2">' + fmt(g.dmg) + ' damage' + (topDamage(g, PBG) ? ', top of the lobby' : '') + '</div></div>'
+    '<div class="line2">' + fmt(g.dmg) + ' damage' + (topDamage(g, PBG) ? ', top of the lobby' : '') + '</div><div class="go">View this game</div></a>'
   ).join('') : '<p class="empty">No off-role games yet.</p>';
-}
-
-function renderDerank(d) {
-  const sec = $('derankSection');
-  if (!d || !d.n) { sec.hidden = true; return; }
-  const W = 1000, H = 300, pl = 112, pr = 30, pt = 28, pb = 24;
-  const pts = d.pts, n = d.n, extra = d.never ? 12 : d.toGo, xMax = n + extra;
-  const lps = pts.map(p => p.lp);
-  const yMin = d.floor, yMax = Math.ceil((Math.max.apply(null, lps) + 80) / 100) * 100;
-  const x = i => pl + (i / xMax) * (W - pl - pr);
-  const y = v => pt + (1 - (v - yMin) / (yMax - yMin)) * (H - pt - pb);
-  const endLP = d.never ? lps[n] : yMin;
-  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Projected LP for ilikecrabs, falling from ' + esc(rankOf(d.nowLP, CFG).label) + ' to ' + esc(rankOf(d.floor, CFG).tier + ' ' + rankOf(d.floor, CFG).div) + '">';
-  for (let v = Math.ceil(yMin / 400) * 400; v <= yMax; v += 400) {
-    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#2a2233" stroke-width="1" stroke-dasharray="3 5"/>';
-    s += '<text x="' + (pl - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + gridLabel(v) + '</text>';
-  }
-  s += '<line x1="' + x(n) + '" y1="' + y(lps[n]) + '" x2="' + x(xMax) + '" y2="' + y(endLP) + '" stroke="#E84057" stroke-width="2.2" stroke-dasharray="7 6"/>';
-  if (!d.never) {
-    s += '<circle cx="' + x(xMax) + '" cy="' + y(endLP) + '" r="6" fill="#06111f" stroke="#E84057" stroke-width="2"/>';
-    s += '<text x="' + (x(xMax) - 12) + '" y="' + (y(endLP) - 12) + '" text-anchor="end" style="fill:#F5B8C0">Iron IV, around ' + fmtDate(d.eta, true) + '</text>';
-  }
-  const path = pts.map((p, i) => (i ? 'L' : 'M') + x(p.i).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ');
-  s += '<path class="line red" pathLength="1" d="' + path + '"/>';
-  pts.forEach(p => { if (p.g) s += '<circle cx="' + x(p.i).toFixed(1) + '" cy="' + y(p.lp).toFixed(1) + '" r="4" fill="' + (p.g.result === 'W' ? '#0AC8B9' : '#E84057') + '" stroke="#06111f" stroke-width="1.2"/>'; });
-  s += '</svg>';
-  $('derankWrap').innerHTML = s;
-  $('derankSub').textContent = rankOf(d.startLP, CFG).label + ' to ' + rankOf(d.nowLP, CFG).label + ' over ' + n + ' games in your lobby';
-  $('derankText').innerHTML = d.never
-    ? 'Net LP is holding steady for ilikecrabs. Suspicious.'
-    : 'Current rank: <b>' + esc(rankOf(d.nowLP, CFG).label) + '</b>. At ' + f1(-d.net) + ' LP lost per game in your lobby, ilikecrabs#NA1 reaches <b>Iron IV</b> in about ' + d.toGo + ' games, around ' + fmtDate(d.eta) + '. Confidence: high. This assumes current form continues, which it will.';
 }
 
 function renderShame(list) {
   const sec = $('shameSection');
   if (!list.length) { sec.hidden = true; return; }
   $('shameGrid').innerHTML = list.map(x =>
-    '<div class="fcard bad"><div class="cat">' + esc(x.cat) + '</div>' +
+    '<a class="fcard bad jump" href="#log" data-i="' + GAMES.indexOf(x.g) + '"><div class="cat">' + esc(x.cat) + '</div>' +
     '<div class="top"><span class="champ">' + esc(x.g.jChamp) + '</span><span class="pill ' + esc(x.g.result) + '">' + (x.g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
     '<div class="meta">' + fmtDate(x.g.dateObj, true) + '</div>' +
     '<div class="big">' + esc(x.big) + '</div>' +
-    '<div class="line2">' + esc(x.line) + '</div></div>'
+    '<div class="line2">' + esc(x.line) + '</div><div class="go">View this game</div></a>'
   ).join('');
 }
 
@@ -867,7 +913,35 @@ function toggleRow(tr) {
   b.textContent = open ? '+' : '−';
 }
 
+// Jump from a hall of fame or shame card to that game in the log, open it, and flash the row.
+function openGame(i) {
+  if (FILTER !== 'all') { FILTER = 'all'; renderChips(); renderLog(); }
+  const tr = document.querySelector('#logBody tr.row[data-i="' + i + '"]');
+  if (!tr) return;
+  if (!tr.classList.contains('open')) toggleRow(tr);
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tr.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  tr.classList.add('flash');
+  setTimeout(() => tr.classList.remove('flash'), 1900);
+  const b = tr.querySelector('.tog'); if (b) b.focus({ preventScroll: true });
+}
+
+// Highlight the nav link for whichever section is at the top of the screen.
+let spyTick = false;
+function spy() {
+  let cur = 'overview';
+  ['overview', 'files', 'log'].forEach(id => { const el = $(id); if (el && el.getBoundingClientRect().top <= 140) cur = id; });
+  document.querySelectorAll('.nav a').forEach(a => a.setAttribute('aria-current', String(a.dataset.s === cur)));
+}
+function spyQueue() { if (spyTick) return; spyTick = true; requestAnimationFrame(() => { spyTick = false; spy(); }); }
+
 function wire() {
+  $('app').addEventListener('click', e => {
+    const a = e.target.closest('.jump'); if (!a) return;
+    e.preventDefault(); openGame(+a.dataset.i);
+  });
+  window.addEventListener('scroll', spyQueue, { passive: true });
+  window.addEventListener('resize', spyQueue);
   $('chips').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
     FILTER = b.dataset.f; renderChips(); renderLog();
@@ -896,19 +970,21 @@ async function get(url) {
     PBG = buildPlayers(toObjects(pt));
     if (!GAMES.length) throw new Error('No games found in the sheet');
     STATS = computeStats(GAMES, PBG);
-    const pts = buildClimb(GAMES, CFG);
-    const proj = projectETA(pts, GAMES, CFG, new Date());
+    const sessions = findSessions(GAMES, CFG.SESSION_GAP, CFG.SESSION_DAYS);
+    const her = buildTrend(GAMES, sessions, 'HER', CFG, new Date());
+    const him = buildTrend(GAMES, sessions, 'YOU', CFG, new Date());
     const ins = buildInsights(STATS);
-    renderHero(pts, proj); renderNote(); renderKPIs(STATS); renderClimb(pts, proj);
+    renderHero(her); renderNote(); renderKPIs(STATS); renderClimb(her);
     $('goodList').innerHTML = ins.good.map(t => '<li>' + t + '</li>').join('');
     $('badList').innerHTML = ins.bad.map(t => '<li>' + t + '</li>').join('');
     renderSplit(STATS); renderAwards(STATS); renderFlex(STATS);
-    renderDerank(buildDerank(GAMES, CFG, new Date()));
+    renderDerank(him);
     renderShame(buildShame(GAMES, PBG));
     renderChips(); renderLog(); wire();
     $('asof').textContent = 'Data through ' + fmtDate(GAMES[GAMES.length - 1].dateObj) + ', ' + GAMES.length + ' ranked games';
     $('status').remove();
     $('app').hidden = false;
+    spy();
   } catch (e) {
     $('status').innerHTML = 'Couldn\'t load your stats.<small>Check that the Google Sheet tabs are still published to the web as CSV, then refresh. (' + esc(e.message) + ')</small>';
   }
