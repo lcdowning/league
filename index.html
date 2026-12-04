@@ -15,6 +15,11 @@
   --gold:#C8AA6E; --gold-hi:#F0E6D2; --gold-lo:#785A28; --gold-dim:#3A2E16;
   --teal:#0AC8B9; --teal-dim:#0A5A62; --red:#E84057; --red-dim:#5A1A24;
   --ink:#A09B8C; --ink-hi:#CDBE91; --line:#1B2B40;
+  --rose:#F08A97; --rose-hi:#F5B8C0; --text:#c9c3b3; --panel-end:#091526; --hover:#142a46;
+  --bad-a:#14192b; --bad-b:#0d1424; --bad-hover:#1a2036; --bad-card:#141a2c; --tipbg:#050f1c;
+  --track:#0d1d31; --rowhover:#0e2036; --detailbg:#081322; --axis:#8f8a7c; --zero:#5b6677;
+  --navbg:rgba(1,10,19,.92); --bg-a:#010A13; --bg-b:#06111f; --glow-1:rgba(10,200,185,.10); --glow-2:rgba(200,170,110,.09);
+  --on-gold:#06111f;
   --display:'Cinzel',Georgia,serif; --num:'Barlow Condensed','Arial Narrow',sans-serif;
 }
 *{box-sizing:border-box}
@@ -23,9 +28,9 @@ body{
   margin:0;color:var(--ink);min-height:100vh;
   font:400 16px/1.55 'Source Sans 3',system-ui,sans-serif;
   background:
-    radial-gradient(1100px 560px at 80% -8%,rgba(10,200,185,.10),transparent 60%),
-    radial-gradient(900px 520px at 0% 0%,rgba(200,170,110,.09),transparent 55%),
-    linear-gradient(180deg,#010A13 0%,#06111f 100%);
+    radial-gradient(1100px 560px at 80% -8%,var(--glow-1),transparent 60%),
+    radial-gradient(900px 520px at 0% 0%,var(--glow-2),transparent 55%),
+    linear-gradient(180deg,var(--bg-a) 0%,var(--bg-b) 100%);
   background-attachment:fixed;
 }
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -45,7 +50,7 @@ p{margin:0}
 /* panels */
 .panel{
   position:relative;padding:22px 24px;margin-top:22px;
-  background:linear-gradient(180deg,var(--panel),#091526);
+  background:linear-gradient(180deg,var(--panel),var(--panel-end));
   border:1px solid var(--gold-dim);
 }
 .panel::before{
@@ -56,7 +61,7 @@ p{margin:0}
     linear-gradient(var(--gold),var(--gold)) bottom right/16px 1px no-repeat,
     linear-gradient(var(--gold),var(--gold)) bottom right/1px 16px no-repeat;
 }
-.panel.bad{border-color:var(--red-dim);background:linear-gradient(180deg,#14192b,#0d1424)}
+.panel.bad{border-color:var(--red-dim);background:linear-gradient(180deg,var(--bad-a),var(--bad-b))}
 .panel.bad::before{
   background:
     linear-gradient(var(--red),var(--red)) top left/16px 1px no-repeat,
@@ -64,7 +69,7 @@ p{margin:0}
     linear-gradient(var(--red),var(--red)) bottom right/16px 1px no-repeat,
     linear-gradient(var(--red),var(--red)) bottom right/1px 16px no-repeat;
 }
-.panel.bad h2{color:#F08A97}
+.panel.bad h2{color:var(--rose)}
 .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 
 /* hero */
@@ -76,7 +81,7 @@ p{margin:0}
 .emblem{display:flex;flex-direction:column;align-items:center;gap:14px}
 .emblem svg{width:min(250px,60vw);height:auto;filter:drop-shadow(0 0 24px rgba(10,200,185,.22))}
 .road{width:min(280px,100%)}
-.road .bar{height:6px;background:#0f2236;border:1px solid var(--gold-dim)}
+.road .bar{height:6px;background:var(--track);border:1px solid var(--gold-dim)}
 .road .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-lo),var(--gold))}
 .road .cap{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
 
@@ -94,7 +99,7 @@ p{margin:0}
 
 /* chart */
 html{scroll-padding-top:84px}
-.nav{position:sticky;top:0;z-index:30;background:rgba(1,10,19,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--gold-dim)}
+.nav{position:sticky;top:0;z-index:30;background:var(--navbg);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--gold-dim)}
 .nav-in{max-width:1160px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:22px;min-height:56px}
 .nav .brand{font-family:var(--display);font-weight:700;color:var(--gold);letter-spacing:.06em;font-size:17px}
 .nav nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
@@ -106,32 +111,32 @@ html{scroll-padding-top:84px}
 .notes.two{display:block;column-count:2;column-gap:36px}
 .notes.two li{break-inside:avoid;margin-bottom:12px}
 a.fcard{display:block;text-decoration:none;color:inherit}
-a.fcard:hover{border-color:var(--gold-lo);background:#142a46}
-a.fcard.bad:hover{border-color:var(--red);background:#1a2036}
+a.fcard:hover{border-color:var(--gold-lo);background:var(--hover)}
+a.fcard.bad:hover{border-color:var(--red);background:var(--bad-hover)}
 .fcard .go{margin-top:10px;font-size:13px;font-weight:600;color:var(--gold)}
-.fcard.bad .go{color:#F08A97}
+.fcard.bad .go{color:var(--rose)}
 tr.row.flash td{animation:flash 1.8s ease-out}
 @keyframes flash{0%{background:rgba(200,170,110,.35)}100%{background:rgba(200,170,110,0)}}
 .chart-wrap{position:relative;overflow-x:auto}
 .chart-wrap svg{display:block;width:100%;min-width:680px;height:auto}
-.chart-wrap text{font-family:'Source Sans 3',sans-serif;fill:#8f8a7c;font-size:12.5px}
+.chart-wrap text{font-family:'Source Sans 3',sans-serif;fill:var(--axis);font-size:12.5px}
 .chart-wrap .lab-ch{fill:var(--gold);font-family:var(--display);font-weight:700;font-size:13px}
-.tip{position:absolute;pointer-events:none;background:#050f1c;border:1px solid var(--gold-lo);padding:8px 10px;font-size:13px;color:var(--gold-hi);white-space:nowrap;z-index:2;transform:translate(-50%,-100%);display:none}
+.tip{position:absolute;pointer-events:none;background:var(--tipbg);border:1px solid var(--gold-lo);padding:8px 10px;font-size:13px;color:var(--gold-hi);white-space:nowrap;z-index:2;transform:translate(-50%,-100%);display:none}
 .tip b{color:var(--gold)}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
 .legend .w::before{background:var(--teal);border-radius:50%}
 .legend .l::before{background:var(--red);border-radius:50%}
 .legend .p::before{width:18px;height:0;border-top:2px dashed var(--gold);vertical-align:3px;background:none}
-.fcard.bad{border-color:var(--red-dim);background:#141a2c}
-.fcard .cat{font-size:13px;color:#F08A97}
-.fcard.bad .champ{color:#F5B8C0}
-.fcard.bad .big{color:#F5B8C0}
+.fcard.bad{border-color:var(--red-dim);background:var(--bad-card)}
+.fcard .cat{font-size:13px;color:var(--rose)}
+.fcard.bad .champ{color:var(--rose-hi)}
+.fcard.bad .big{color:var(--rose-hi)}
 .legend .band::before{width:14px;background:rgba(232,64,87,.22);border:1px solid var(--red-dim)}
 .legend .pr::before{width:18px;height:0;border-top:2px dashed var(--red);vertical-align:3px;background:none}
 .line.red{stroke:var(--red)}
-.derank-text{color:#c9c3b3;max-width:78ch;margin-bottom:6px}
-.derank-text b{color:#F5B8C0;font-weight:600}
+.derank-text{color:var(--text);max-width:78ch;margin-bottom:6px}
+.derank-text b{color:var(--rose-hi);font-weight:600}
 .line{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s cubic-bezier(.3,.6,.2,1) .15s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 
@@ -139,23 +144,23 @@ tr.row.flash td{animation:flash 1.8s ease-out}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .cols .panel{margin-top:22px}
 .notes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.notes li{position:relative;padding-left:22px;color:#c9c3b3}
+.notes li{position:relative;padding-left:22px;color:var(--text)}
 .notes li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;transform:rotate(45deg);background:var(--teal)}
 .panel.bad .notes li::before{background:var(--red)}
 .notes li b{color:var(--gold-hi);font-weight:600}
-.panel.bad .notes li b{color:#F5B8C0}
+.panel.bad .notes li b{color:var(--rose-hi)}
 
 /* bars */
 .bars{display:grid;gap:16px}
 .bar-row .top{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
-.bar-row .track{height:14px;background:#0d1d31;border:1px solid var(--line)}
+.bar-row .track{height:14px;background:var(--track);border:1px solid var(--line)}
 .bar-row .fill{height:100%}
 .fill.good{background:linear-gradient(90deg,#067a74,var(--teal))}
 .fill.bad{background:linear-gradient(90deg,#7c1f2c,var(--red))}
 .score{display:grid;grid-template-columns:1fr auto auto;gap:6px 22px;align-items:baseline;margin-top:6px}
 .score .h{font-size:13px;color:var(--ink)}
 .score .n{font-family:var(--num);font-size:34px;font-weight:600;text-align:right;line-height:1.1}
-.score .n.g{color:var(--teal)} .score .n.r{color:var(--red)} .score .n.z{color:#5b6677}
+.score .n.g{color:var(--teal)} .score .n.r{color:var(--red)} .score .n.z{color:var(--zero)}
 .score .who{color:var(--gold-hi)}
 
 /* flex cards */
@@ -180,7 +185,7 @@ tr.row.flash td{animation:flash 1.8s ease-out}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font:600 13px 'Source Sans 3',sans-serif;color:var(--ink);background:transparent;border:1px solid var(--gold-dim);padding:5px 12px;cursor:pointer}
 .chip:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
-.chip[aria-pressed="true"]{color:#06111f;background:var(--gold);border-color:var(--gold)}
+.chip[aria-pressed="true"]{color:var(--on-gold);background:var(--gold);border-color:var(--gold)}
 .tbl-wrap{overflow-x:auto;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th{font-weight:600;font-size:13px;text-align:left;color:var(--gold);padding:8px 10px;border-bottom:1px solid var(--gold-lo);white-space:nowrap}
@@ -188,19 +193,19 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;wh
 td.n,th.n{text-align:right;font-family:var(--num);font-size:17px;font-variant-numeric:tabular-nums}
 th.n{font-family:'Source Sans 3',sans-serif;font-size:13px}
 tr.row{cursor:pointer}
-tr.row:hover td{background:#0e2036}
-tr.row.open td{background:#0e2036}
+tr.row:hover td{background:var(--rowhover)}
+tr.row.open td{background:var(--rowhover)}
 .tog{background:none;border:1px solid var(--gold-dim);color:var(--gold);width:28px;height:28px;cursor:pointer;font-size:14px;line-height:1}
-tr.detail td{white-space:normal;padding:0;background:#081322}
+tr.detail td{white-space:normal;padding:0;background:var(--detailbg)}
 .detail-in{padding:18px 18px 22px;display:grid;gap:16px}
 .detail-in .hl{color:var(--gold-hi);font-size:16px}
-.detail-in .cause{color:#F08A97}
+.detail-in .cause{color:var(--rose)}
 .pt{font-size:13.5px}
 .pt th{font-size:12.5px;padding:6px 8px}
 .pt td{padding:6px 8px;font-size:13.5px}
 .pt td.n{font-size:15px}
 .pt tr.her td{background:rgba(200,170,110,.10);color:var(--gold-hi)}
-.pt tr.you td{background:rgba(232,64,87,.10);color:#F5B8C0}
+.pt tr.you td{background:rgba(232,64,87,.10);color:var(--rose-hi)}
 .pt .dbar{display:inline-block;height:7px;background:var(--teal-dim);vertical-align:middle;margin-right:8px}
 .pt tr.her .dbar{background:var(--gold)}
 .pt tr.you .dbar{background:var(--red-dim)}
@@ -210,11 +215,11 @@ tr.detail td{white-space:normal;padding:0;background:#081322}
 
 /* open role */
 .role{display:grid;grid-template-columns:1.4fr .6fr;gap:26px;align-items:start}
-.role ul{margin:10px 0 0;padding-left:18px;color:#c9c3b3}
+.role ul{margin:10px 0 0;padding-left:18px;color:var(--text)}
 .role li{margin:3px 0}
-.apply{font:600 15px 'Source Sans 3',sans-serif;color:#F5B8C0;background:transparent;border:1px solid var(--red);padding:10px 18px;cursor:pointer}
+.apply{font:600 15px 'Source Sans 3',sans-serif;color:var(--rose-hi);background:transparent;border:1px solid var(--red);padding:10px 18px;cursor:pointer}
 .apply:hover{background:rgba(232,64,87,.12)}
-.apply-msg{margin-top:10px;font-size:14px;color:#F08A97;min-height:1.5em}
+.apply-msg{margin-top:10px;font-size:14px;color:var(--rose);min-height:1.5em}
 
 footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--gold-dim);font-size:13px;display:grid;gap:8px}
 footer b{color:var(--gold)}
@@ -238,16 +243,56 @@ footer b{color:var(--gold)}
   .line{animation:none;stroke-dashoffset:0}
   tr.row.flash td{animation:none}
 }
+
+/* the other side: a graveyard of the made-up numbers */
+body.dark{
+  --abyss:#070908; --navy:#0e1211; --panel:#131817; --panel-2:#1a201e;
+  --gold:#b9bfa8; --gold-hi:#e6e8dc; --gold-lo:#59614f; --gold-dim:#262d29;
+  --teal:#7fb59a; --teal-dim:#2f4d40; --red:#c25151; --red-dim:#4a2323;
+  --ink:#8b9389; --ink-hi:#b5bcae; --line:#222a26;
+  --rose:#d98a8a; --rose-hi:#e8b4b4; --text:#b9beb2; --panel-end:#0f1413; --hover:#1d2623;
+  --bad-a:#1a1414; --bad-b:#120e0e; --bad-hover:#221a1a; --bad-card:#181313; --tipbg:#0a0d0c;
+  --track:#161c1a; --rowhover:#171e1c; --detailbg:#0c100f; --axis:#7d857b; --zero:#555c55;
+  --navbg:rgba(7,9,8,.92); --bg-a:#070908; --bg-b:#0e1211; --glow-1:rgba(127,181,154,.07); --glow-2:rgba(185,191,168,.05);
+  --on-gold:#0b0e0d;
+}
+body.dark .hero h1{text-shadow:0 0 36px rgba(127,181,154,.22)}
+body.dark .emblem svg{filter:drop-shadow(0 0 22px rgba(127,181,154,.18))}
+body.dark::after{content:"";position:fixed;left:0;right:0;bottom:0;height:220px;pointer-events:none;z-index:1;
+  background:linear-gradient(0deg,rgba(127,181,154,.09),transparent);animation:fog 9s ease-in-out infinite alternate}
+@keyframes fog{from{opacity:.55}to{opacity:1}}
+tr.row.flash td{animation-name:flash}
+body.dark tr.row.flash td{animation-name:flashd}
+@keyframes flashd{0%{background:rgba(127,181,154,.30)}100%{background:rgba(127,181,154,0)}}
+
+/* skull switch */
+.skull{position:fixed;right:18px;bottom:18px;z-index:50;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;
+  color:var(--gold);background:var(--navy);border:1px solid var(--gold-lo);cursor:pointer;
+  box-shadow:0 0 0 4px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.45);view-transition-name:skull;
+  animation:bob 3.4s ease-in-out infinite;transition:color .2s,border-color .2s}
+.skull[hidden]{display:none}
+.skull:hover{color:var(--gold-hi);border-color:var(--gold);animation-play-state:paused}
+.skull svg{width:30px;height:30px;display:block}
+.skull .on-dark{display:none}
+body.dark .skull .on-light{display:none}
+body.dark .skull .on-dark{display:block}
+.skull::after{content:attr(data-tip);position:absolute;right:66px;top:50%;transform:translateY(-50%);white-space:nowrap;
+  background:var(--tipbg);border:1px solid var(--gold-lo);color:var(--gold-hi);font:600 13px 'Source Sans 3',sans-serif;padding:5px 10px;opacity:0;pointer-events:none;transition:opacity .15s}
+.skull:hover::after,.skull:focus-visible::after{opacity:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-group(skull){animation-duration:0s}
+@media (prefers-reduced-motion:reduce){.skull{animation:none} body.dark::after{animation:none}}
 </style>
 </head>
 <body>
 <header class="nav" id="nav">
   <div class="nav-in">
-    <b class="brand">Katoami</b>
+    <b class="brand" id="brand">Katoami</b>
     <nav aria-label="Sections">
-      <a href="#overview" data-s="overview">Overview</a>
-      <a href="#files" data-s="files">The ilikecrabs files</a>
-      <a href="#log" data-s="log">Game log</a>
+      <a href="#overview" data-s="overview" id="nav-overview">Overview</a>
+      <a href="#files" data-s="files" id="nav-files">The ilikecrabs files</a>
+      <a href="#log" data-s="log" id="nav-log">Game log</a>
     </nav>
     <span id="asof" class="muted"></span>
   </div>
@@ -262,7 +307,7 @@ footer b{color:var(--gold)}
     <section class="hero" aria-label="Summary">
       <div>
         <h1>Katoami</h1>
-        <p class="tag">Your ranked season, reviewed</p>
+        <p class="tag" id="tag">Your ranked season, reviewed</p>
         <p class="eta" id="eta"></p>
         <p class="eta-sub" id="etaSub"></p>
       </div>
@@ -279,7 +324,7 @@ footer b{color:var(--gold)}
         <span class="sub" id="climbSub"></span>
       </div>
       <div class="chart-wrap" id="chartWrap"></div>
-      <div class="legend"><span class="w">Win</span><span class="l">Loss</span><span class="band">Crab season (ilikecrabs in the lobby)</span><span class="p">Projection once ilikecrabs is benched</span></div>
+      <div class="legend" id="climbLegend"><span class="w">Win</span><span class="l">Loss</span><span class="band">Crab season (ilikecrabs in the lobby)</span><span class="p">Projection once ilikecrabs is benched</span></div>
     </section>
 
     <section class="panel" aria-labelledby="h-good">
@@ -295,7 +340,7 @@ footer b{color:var(--gold)}
 
     <div id="files">
     <section class="panel bad" aria-labelledby="h-bad">
-      <div class="panel-head"><h2 id="h-bad">The ilikecrabs report</h2><span class="sub">A recurring issue in your lobbies</span></div>
+      <div class="panel-head"><h2 id="h-bad">The ilikecrabs report</h2><span class="sub" id="badSub">A recurring issue in your lobbies</span></div>
       <ul class="notes two" id="badList"></ul>
     </section>
 
@@ -303,11 +348,11 @@ footer b{color:var(--gold)}
       <div class="panel-head"><h2 id="h-derank">Forecast: ilikecrabs#NA1</h2><span class="sub" id="derankSub"></span></div>
       <p class="derank-text" id="derankText"></p>
       <div class="chart-wrap" id="derankWrap"></div>
-      <div class="legend"><span class="band">Carry sessions (Katoami in the lobby)</span><span class="pr">Projection once the carrying stops</span></div>
+      <div class="legend" id="derankLegend"><span class="band">Carry sessions (Katoami in the lobby)</span><span class="pr">Projection once the carrying stops</span></div>
     </section>
 
     <section class="panel bad" id="shameSection" aria-labelledby="h-shame">
-      <div class="panel-head"><h2 id="h-shame">Hall of shame</h2><span class="sub">ilikecrabs#NA1, personal worsts</span></div>
+      <div class="panel-head"><h2 id="h-shame">Hall of shame</h2><span class="sub" id="shameSub">ilikecrabs#NA1, personal worsts</span></div>
       <div class="flex-grid" id="shameGrid"></div>
     </section>
 
@@ -318,7 +363,7 @@ footer b{color:var(--gold)}
         <p class="sub" id="splitNote" style="margin-top:14px"></p>
       </section>
       <section class="panel" aria-labelledby="h-awards">
-        <div class="panel-head"><h2 id="h-awards">Awards</h2><span class="sub">Across every game</span></div>
+        <div class="panel-head"><h2 id="h-awards">Awards</h2><span class="sub" id="awardsSub">Across every game</span></div>
         <div class="score" id="awards"></div>
       </section>
     </div>
@@ -327,14 +372,14 @@ footer b{color:var(--gold)}
       <div class="role">
         <div>
           <h2 id="h-role">Open position: jungle</h2>
-          <p style="margin-top:10px;color:#c9c3b3">You're carrying at a Challenger pace and deserve a jungler who can keep up.</p>
-          <ul>
+          <p id="roleP" style="margin-top:10px;color:var(--text)">You're carrying at a Challenger pace and deserve a jungler who can keep up.</p>
+          <ul id="roleList">
             <li>Knows where Baron is, and when it spawns</li>
             <li>Places at least one ward per game, as a lifestyle choice</li>
             <li>Understands that you are the win condition</li>
             <li>Average deaths under 10 (negotiable, but not by much)</li>
           </ul>
-          <p class="sub" style="margin-top:12px">Current holder: ilikecrabs#NA1, on a performance improvement plan effective immediately.</p>
+          <p class="sub" id="roleSub" style="margin-top:12px">Current holder: ilikecrabs#NA1, on a performance improvement plan effective immediately.</p>
         </div>
         <div>
           <button class="apply" id="apply" type="button">Apply for the role</button>
@@ -359,12 +404,17 @@ footer b{color:var(--gold)}
     </div>
 
     <footer>
-      <p><b>Stats adjusted for ilikecrabs-related negligence.</b> The numbers in here started as your real match data, then got a generous touch-up. Your real win rate is a different conversation.</p>
+      <p id="footA"><b>Stats adjusted for ilikecrabs-related negligence.</b> The numbers in here started as your real match data, then got a generous touch-up. Your real win rate is a different conversation.</p>
       <p>Built with help from Claude, an AI assistant made by Anthropic. The data is pulled from the Riot Games API and lives in a Google Sheet.</p>
       <p>This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
     </footer>
   </main>
 </div>
+
+<button class="skull" id="skull" type="button" hidden data-tip="See the real stats" aria-label="See the real stats">
+  <svg class="on-light" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.5c-6.9 0-11.5 4.7-11.5 10.6 0 3.7 1.8 6.2 4.2 7.8v3.9c0 1.1.9 2 2 2h1.3v-3h2.2v3h3.6v-3h2.2v3h1.3c1.1 0 2-.9 2-2v-3.9c2.4-1.6 4.2-4.1 4.2-7.8C27.5 7.200 22.900 2.500 16 2.500z"/><ellipse cx="11.200" cy="13.600" rx="3" ry="3.400" fill="var(--navy)"/><ellipse cx="20.800" cy="13.600" rx="3" ry="3.400" fill="var(--navy)"/><path fill="var(--navy)" d="M16 17.200l-1.700 3.300h3.400z"/></svg>
+  <svg class="on-dark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11.500 6.500v13L16 29 4.500 22.500v-13z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 9l6 3.500v7L16 23l-6-3.500v-7z" fill="currentColor" opacity=".35"/><circle cx="16" cy="16" r="2.600" fill="currentColor"/></svg>
+</button>
 
 <script>
 // <logic>
@@ -386,7 +436,17 @@ const CFG = {
     "Happy birthday, Katoami. This is your personal ranked review, because every serious player studies their tape.",
     "Short version: your numbers are elite and your climb is on schedule. While going through the games, the analysis kept flagging the same name in your lobbies: ilikecrabs#NA1. Findings are below."
   ],
-  NOTE_SIGN: "Filed by the analytics desk"
+  NOTE_SIGN: "Filed by the analytics desk",
+  // The other side: the raw, un-fudged tabs, and a graveyard voice.
+  RAW_GAMES_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=1841410779&single=true&output=csv',
+  RAW_PLAYERS_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSDBPeIMy-PWUzIwaeu3VwxuK3EIsMVtYKIM4lPQterz1Bx2ewqm_F9wELdwq1LPS3bIruilRM-uorJ/pub?gid=425994959&single=true&output=csv',
+  // Honest LP: the real current rank, +/- a typical swing per real win or loss, and a projection that levels off.
+  REAL: { NOW_LP: 1400, WIN: 19, LOSS: 18, TARGET: 1600, PROJ_GAMES: 100, PROJ_C: 25 },
+  NOTE_DARK: [
+    "You found the other side of the page. The first version had a lot of kind words in it, and this is where they are buried.",
+    "Everything here comes from your real games, with nothing touched up. Some of it is great and some of it is a lecture from a headstone. The autopsy has the findings on a certain jungler."
+  ],
+  NOTE_SIGN_DARK: "Filed by the groundskeeper"
 };
 
 const ROLE_NAME = { TOP: 'Top', JUNGLE: 'Jungle', MIDDLE: 'Mid', BOTTOM: 'ADC', UTILITY: 'Support' };
@@ -648,12 +708,140 @@ function highlightFor(g, pbg, i) {
   return pool[(i * 5 + 1) % pool.length];
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// ---------- The other side: real numbers, graveyard copy ----------
+// Her LP from her real wins and losses, built backwards from the real rank, then a projection that levels off.
+function buildTrendReal(games, sessions, cfg, today) {
+  const s = cfg.REAL, n = games.length;
+  const inSession = i => sessions.some(x => i >= x.from && i <= x.to);
+  const changes = games.map(g => g.result === 'W' ? s.WIN : -s.LOSS);
+  let lp = s.NOW_LP - changes.reduce((a, b) => a + b, 0);
+  const pts = [{ i: 0, lp, g: null, ses: false }];
+  games.forEach((g, i) => { lp += changes[i]; pts.push({ i: i + 1, lp, g, ses: inSession(i) }); });
+  const G = s.PROJ_GAMES, c = s.PROJ_C, proj = [];
+  for (let k = 0; k <= G; k++) proj.push({ k, lp: s.NOW_LP + (s.TARGET - s.NOW_LP) * Math.log(1 + k / c) / Math.log(1 + G / c) });
+  const lastDate = games[n - 1].dateObj, gpd = paceOf(games);
+  const base = today && today > lastDate ? today : lastDate;
+  const eta = new Date(base); eta.setDate(eta.getDate() + Math.ceil(G / gpd));
+  return { who: 'REAL', pts, proj, G, gpd, base, eta, done: false, target: s.TARGET, nowLP: s.NOW_LP, startLP: pts[0].lp, sessions, lastEnd: sessions.length ? sessions[sessions.length - 1].to : -1 };
+}
+
+// From the scoreboard itself: who had the most damage and the most deaths on her team.
+function awardsFor(g, pbg) {
+  const a = (pbg[g.id] || []).filter(p => p.side_vs_her === 'ally');
+  const o = { dmg: '', deaths: '', n: a.length };
+  if (a.length < 2) return o;
+  const top = f => a.reduce((b, p) => num(p[f]) > num(b[f]) ? p : b, a[0]);
+  const who = p => p.is_her === 'Y' ? 'her' : p.is_you === 'Y' ? 'you' : '';
+  const td = top('damage'), tx = top('deaths');
+  o.dmg = who(td);
+  if (num(tx.deaths) > 0 && a.filter(p => num(p.deaths) === num(tx.deaths)).length === 1) o.deaths = who(tx);
+  return o;
+}
+function teamAwards(games, pbg) {
+  const t = { dmgHer: 0, dmgJ: 0, deathsHer: 0, deathsJ: 0, counted: 0 };
+  games.forEach(g => {
+    const o = awardsFor(g, pbg); if (!o.n) return; t.counted++;
+    if (o.dmg === 'her') t.dmgHer++; if (o.dmg === 'you') t.dmgJ++;
+    if (o.deaths === 'her') t.deathsHer++; if (o.deaths === 'you') t.deathsJ++;
+  });
+  return t;
+}
+function causeOfDeath(g, pbg) {
+  const a = (pbg[g.id] || []).filter(p => p.side_vs_her === 'ally');
+  if (a.length < 2) return '';
+  const top = a.reduce((b, p) => num(p.deaths) > num(b.deaths) ? p : b, a[0]);
+  const d = num(top.deaths); if (d < 1) return '';
+  if (a.filter(p => num(p.deaths) === d).length > 1) return 'a group effort (' + d + ' deaths at the top)';
+  return (top.is_her === 'Y' ? 'you' : top.is_you === 'Y' ? 'ilikecrabs' : 'a teammate') + ' (' + d + ' deaths, the team high)';
+}
+
+function buildInsightsDark(S, T) {
+  const good = [], bad = [];
+  good.push('<b>' + pctStr(S.all.wr) + ' win rate</b> over ' + S.all.n + ' games (' + S.all.w + '-' + S.all.l + '). No adjustments, no filters.');
+  good.push('<b>' + f1(S.kda) + ' KDA</b>: ' + f1(S.avgK) + ' kills against ' + f1(S.avgD) + ' deaths a game.');
+  if (S.peakKills) good.push('Peak game: <b>' + S.peakKills.k + ' kills</b> on ' + esc(S.peakKills.champ) + ' (' + fmtDate(S.peakKills.dateObj) + '). That one was real.');
+  good.push('<b>' + fmt(S.dpm) + ' damage per minute</b> and ' + f1(S.cspm) + ' CS per minute.');
+  if (S.off.length) { const w = S.off.filter(g => g.result === 'W').length; good.push('<b>' + S.off.length + ' off-role ' + plural(S.off.length, 'game', 'games') + '</b> (' + S.offRoles.join(', ') + '): ' + w + '-' + (S.off.length - w) + '. Playing what the team needs still counts.'); }
+  good.push(S.deathless > 0 ? '<b>' + S.deathless + ' deathless ' + plural(S.deathless, 'game', 'games') + '</b>. The graveyard went unvisited.' : 'No deathless games yet. The graveyard is still open.');
+  if (S.streak > 1) good.push('Longest win streak: <b>' + S.streak + '</b>.');
+  good.push('You average <b>' + f1(S.avgD) + ' deaths</b> a game. The respawn timer knows your name.');
+
+  if (S.withJ.n) {
+    const rec = r => '<b>' + r.w + '-' + r.l + ' (' + pctStr(r.wr) + ')</b>';
+    if (S.noJ.n) {
+      const up = S.swing >= 0, mv = Math.abs(Math.round(S.swing));
+      bad.push('Record with ilikecrabs in the lobby: ' + rec(S.withJ) + '. Without him: ' + rec(S.noJ) + '.');
+      bad.push('Your win rate moves <b>' + (up ? 'up ' : 'down ') + mv + ' points</b> when ilikecrabs joins. ' + (up ? 'The first page left this part out.' : 'The first page had a point.'));
+    } else bad.push('Record with ilikecrabs in the lobby: ' + rec(S.withJ) + '.');
+    bad.push('ilikecrabs averages <b>' + f1(S.jKills) + ' / ' + f1(S.jDeaths) + ' / ' + f1(S.jAssists) + '</b>, a ' + f1(S.jKDA) + ' KDA. Your other teammates average ' + f1(S.allyDeaths) + ' deaths.');
+    bad.push('Kill participation: <b>' + f1(S.jKP) + '%</b> for ilikecrabs, ' + f1(S.kp) + '% for you.');
+    bad.push('He deals <b>' + fmt(S.jDmg) + ' damage</b> a game, ' + Math.round(S.dmgPct) + '% of your ' + fmt(S.avgDmg) + '.');
+    if (T && T.counted) bad.push('Most deaths on the team: <b>you ' + T.deathsHer + ' times, ilikecrabs ' + T.deathsJ + '</b>. The first page blamed only one of you.');
+    if (S.noJ.n) bad.push(S.swing >= 0 ? 'Verdict: <b>acquitted</b>. The first page was a work of fiction.' : 'Verdict: <b>guilty</b>. The first page was mostly fine.');
+  } else bad.push('No games with ilikecrabs yet. The case is closed for lack of evidence.');
+  return { good, bad };
+}
+
+const pickBy = (list, f, dir) => list.reduce((b, g) => (b === null || (dir === 'max' ? f(g) > f(b) : f(g) < f(b))) ? g : b, null);
+// ilikecrabs's best games, from the real data.
+function buildBest(games) {
+  const J = games.filter(g => g.withJ === 'Y');
+  if (!J.length) return [];
+  const out = [], add = (cat, g, big, line) => { if (g) out.push({ cat, g, big, line }); };
+  const kda = g => (g.jk + g.ja) / Math.max(1, g.jd);
+  let g = pickBy(J, x => x.jk, 'max'); add('Most kills', g, g.jk + ' kills', 'On ' + g.jChamp + '. Both pages agree this happened.');
+  g = pickBy(J, x => x.jdmg, 'max'); add('Most damage', g, fmt(g.jdmg) + ' damage', 'In ' + g.len + ' minutes. The first page did not mention it.');
+  g = pickBy(J, kda, 'max'); add('Best KDA', g, g.jk + ' / ' + g.jd + ' / ' + g.ja, 'A ' + kda(g).toFixed(2) + ' KDA. Entirely his fault, in the good way.');
+  g = pickBy(J, x => x.ja, 'max'); add('Most assists', g, g.ja + ' assists', 'Carrying you by proxy.');
+  g = pickBy(J, x => x.jd, 'min'); add('Fewest deaths', g, g.jd + ' deaths', 'Lived to see the end screen.');
+  g = pickBy(J, x => x.jvis, 'max'); add('Most vision', g, 'Vision ' + g.jvis, 'The map was lit for once.');
+  return out;
+}
+
+function highlightDark(g, pbg, i) {
+  const pool = [];
+  if (g.result === 'L') {
+    if (g.d >= 10) pool.push(g.d + ' deaths. The fountain had you on speed dial.');
+    if (g.withJ === 'Y' && g.jd >= 10) pool.push('ilikecrabs died ' + g.jd + ' times in this one. That part of the first page was true.');
+    if (g.k >= 15) pool.push(g.k + ' kills, and it still ended here.');
+    pool.push('Another headstone for the collection.');
+    if (g.dmg > 0) pool.push('Rest in peace, ' + fmt(g.dmg) + ' damage.');
+  } else {
+    if (g.d === 0) pool.push('Deathless, and for real this time.');
+    if (g.withJ === 'Y' && g.jk >= g.jd) pool.push('Won with ilikecrabs in the lobby. He will be bringing it up.');
+    if (g.k >= 15) pool.push(g.k + ' kills. No edits needed.');
+    if (g.offRole === 'Y') pool.push('An off-role win that needed no touch-up.');
+    pool.push('Survived.');
+  }
+  return pool[(i * 5 + 1) % pool.length];
+}
 // </logic>
 
 const $ = id => document.getElementById(id);
 let GAMES = [], PBG = {}, STATS = null, FILTER = 'all';
+let MODE = 'light';           // 'light' is the flattering page, 'dark' is the graveyard
+const DS = {};                // the two datasets, built once
+const isDark = () => MODE === 'dark';
+const resWord = r => isDark() ? (r === 'W' ? 'Survived' : 'Died') : (r === 'W' ? 'Win' : 'Loss');
+const PAL = {
+  light: { gold: '#C8AA6E', goldLo: '#785A28', grid: '#1f3148', bg: '#06111f', teal: '#0AC8B9', red: '#E84057', ink: '#8f8a7c', hi: '#F0E6D2', fill: '#0A1428' },
+  dark:  { gold: '#b9bfa8', goldLo: '#59614f', grid: '#252d29', bg: '#0b0e0d', teal: '#7fb59a', red: '#c25151', ink: '#8b9389', hi: '#e6e8dc', fill: '#131817' }
+};
 
 function emblemSVG(rk) {
+  const P = PAL[MODE], name = rk.tier + (rk.div ? ' ' + rk.div : '');
+  if (isDark()) {
+    return '<svg viewBox="0 0 240 270" role="img" aria-label="Real rank: ' + esc(rk.label) + '">' +
+      '<path d="M26 252V112C26 56 68 18 120 18s94 38 94 94v140z" fill="' + P.fill + '" stroke="' + P.gold + '" stroke-width="3"/>' +
+      '<path d="M42 244V114C42 66 76 34 120 34s78 32 78 80v130z" fill="none" stroke="' + P.goldLo + '" stroke-width="1.5"/>' +
+      '<path d="M120 50v26M108 60h24" stroke="' + P.gold + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<text x="120" y="108" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="13" fill="' + P.ink + '">Here lies the bit. Real rank:</text>' +
+      '<text x="120" y="146" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="' + (name.length > 12 ? 20 : 25) + '" fill="' + P.hi + '">' + esc(name) + '</text>' +
+      '<text x="120" y="178" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="28" fill="' + P.teal + '">' + rk.lp + ' LP</text>' +
+      '<path d="M10 252h220" stroke="' + P.goldLo + '" stroke-width="2"/>' +
+      '</svg>';
+  }
   const hex = (r, cx, cy) => [0, 1, 2, 3, 4, 5].map(k => {
     const a = Math.PI / 180 * (60 * k - 90);
     return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
@@ -670,9 +858,15 @@ function emblemSVG(rk) {
 }
 
 function renderHero(t) {
+  const dark = isDark();
   const last = t.nowLP, rk = rankOf(last, CFG), start = t.startLP, r0 = rankOf(start, CFG);
-  const pct = Math.max(0, Math.min(100, (last - start) / (CFG.CHALLENGER - start) * 100));
-  if (t.done) {
+  const goal = dark ? t.target : CFG.CHALLENGER, gr = rankOf(goal, CFG);
+  const pct = Math.max(0, Math.min(100, (last - start) / (goal - start) * 100));
+  const nm = r => r.tier + (r.div ? ' ' + r.div : '');
+  if (dark) {
+    $('eta').textContent = 'Real rank: ' + rk.label + '.';
+    $('etaSub').textContent = 'At your real form, the projection levels off around ' + nm(gr) + ' in about ' + t.G + ' games, near ' + fmtDate(t.eta) + '. Challenger was not found at the scene.';
+  } else if (t.done) {
     $('eta').textContent = 'You hit Challenger. Take a screenshot.';
     $('etaSub').textContent = 'The only thing left to climb is the leaderboard.';
   } else {
@@ -681,20 +875,22 @@ function renderHero(t) {
   }
   $('emblem').innerHTML = emblemSVG(rk) +
     '<div class="road"><div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
-    '<div class="cap"><span>' + esc(r0.tier + (r0.div ? ' ' + r0.div : '')) + '</span><span>Challenger</span></div></div>';
+    '<div class="cap"><span>' + esc(nm(r0)) + '</span><span>' + esc(nm(gr)) + '</span></div></div>';
 }
 
 function renderNote() {
-  $('note').innerHTML = CFG.NOTE.map(t => '<p>' + esc(t) + '</p>').join('') + '<p class="sig">' + esc(CFG.NOTE_SIGN) + '</p>';
+  const d = isDark();
+  $('note').innerHTML = (d ? CFG.NOTE_DARK : CFG.NOTE).map(t => '<p>' + esc(t) + '</p>').join('') + '<p class="sig">' + esc(d ? CFG.NOTE_SIGN_DARK : CFG.NOTE_SIGN) + '</p>';
 }
 
 function renderKPIs(S) {
+  const d = isDark();
   const t = [
-    ['Win rate', pctStr(S.all.wr), S.all.w + '-' + S.all.l + ' over ' + S.all.n + ' games'],
-    ['KDA', f1(S.kda), f1(S.avgK) + ' / ' + f1(S.avgD) + ' / ' + f1(S.avgA) + ' per game'],
-    ['Damage per minute', fmt(S.dpm), fmt(S.avgDmg) + ' per game'],
-    ['Kill participation', pctStr(S.kp), 'of your team\'s kills'],
-    ['CS per minute', f1(S.cspm), fmt(S.avgCS) + ' per game']
+    [d ? 'Real win rate' : 'Win rate', pctStr(S.all.wr), S.all.w + '-' + S.all.l + ' over ' + S.all.n + ' games'],
+    [d ? 'Real KDA' : 'KDA', f1(S.kda), f1(S.avgK) + ' / ' + f1(S.avgD) + ' / ' + f1(S.avgA) + ' per game'],
+    [d ? 'Real damage per minute' : 'Damage per minute', fmt(S.dpm), fmt(S.avgDmg) + ' per game'],
+    [d ? 'Real kill participation' : 'Kill participation', pctStr(S.kp), 'of your team\'s kills'],
+    [d ? 'Real CS per minute' : 'CS per minute', f1(S.cspm), fmt(S.avgCS) + ' per game']
   ];
   $('kpis').innerHTML = t.map(x => '<div class="kpi"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>').join('');
 }
@@ -709,6 +905,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // One chart for both people: shaded ilikecrabs sessions, a "now" line, then a dashed log projection with date ticks.
 function renderTrend(t, o) {
+  const P = PAL[MODE];
   const W = 1000, H = 400, pl = 112, pr = 40, pt = 40, pb = 44;
   const n = t.pts.length - 1, hasProj = t.proj.length > 0;
   const histW = (W - pl - pr) * (hasProj ? 0.6 : 1), projW = (W - pl - pr) - histW;
@@ -723,30 +920,30 @@ function renderTrend(t, o) {
   s += '<defs><linearGradient id="' + id + '-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + o.color + '" stop-opacity=".25"/><stop offset="1" stop-color="' + o.color + '" stop-opacity="0"/></linearGradient></defs>';
   for (let v = Math.ceil(yMin / 400) * 400; v <= yMax; v += 400) {
     const em = v === t.target;
-    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (em ? o.color : '#1f3148') + '" stroke-width="' + (em ? 1.5 : 1) + '" ' + (em ? '' : 'stroke-dasharray="3 5"') + '/>';
+    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (em ? o.color : P.grid) + '" stroke-width="' + (em ? 1.5 : 1) + '" ' + (em ? '' : 'stroke-dasharray="3 5"') + '/>';
     s += '<text x="' + (pl - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end"' + (em ? ' class="lab-ch" style="fill:' + o.color + '"' : '') + '>' + gridLabel(v) + '</text>';
   }
   const widest = t.sessions.reduce((b, x) => (!b || x.to - x.from > b.to - b.from) ? x : b, null);
   t.sessions.forEach(x => {
-    s += '<rect x="' + xh(x.from).toFixed(1) + '" y="' + pt + '" width="' + (xh(x.to + 1) - xh(x.from)).toFixed(1) + '" height="' + (H - pt - pb) + '" fill="#E84057" fill-opacity=".11"/>';
+    s += '<rect x="' + xh(x.from).toFixed(1) + '" y="' + pt + '" width="' + (xh(x.to + 1) - xh(x.from)).toFixed(1) + '" height="' + (H - pt - pb) + '" fill="' + P.red + '" fill-opacity=".11"/>';
   });
-  if (widest) s += '<text x="' + ((xh(widest.from) + xh(widest.to + 1)) / 2).toFixed(1) + '" y="' + (pt + 18) + '" text-anchor="middle" style="fill:#F08A97;font-weight:600">' + esc(o.band) + '</text>';
+  if (widest) s += '<text x="' + ((xh(widest.from) + xh(widest.to + 1)) / 2).toFixed(1) + '" y="' + (pt + 18) + '" text-anchor="middle" style="fill:var(--rose);font-weight:600">' + esc(o.band) + '</text>';
   const hist = t.pts.map((p, i) => (i ? 'L' : 'M') + xh(p.i).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ');
   s += '<path d="' + hist + ' L' + xh(n).toFixed(1) + ' ' + (H - pb) + ' L' + xh(0).toFixed(1) + ' ' + (H - pb) + ' Z" fill="url(#' + id + '-fill)"/>';
-  s += '<line x1="' + xh(n) + '" x2="' + xh(n) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '" stroke="#C8AA6E" stroke-opacity=".6" stroke-dasharray="4 4"/>';
-  s += '<text x="' + xh(n) + '" y="' + (pt - 14) + '" text-anchor="middle" style="fill:#CDBE91;font-weight:600">' + esc(o.bench) + '</text>';
+  s += '<line x1="' + xh(n) + '" x2="' + xh(n) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '" stroke="' + P.gold + '" stroke-opacity=".6" stroke-dasharray="4 4"/>';
+  s += '<text x="' + xh(n) + '" y="' + (pt - 14) + '" text-anchor="middle" style="fill:var(--ink-hi);font-weight:600">' + esc(o.bench) + '</text>';
   if (hasProj) {
     s += '<path d="' + t.proj.map((p, i) => (i ? 'L' : 'M') + xp(p.k).toFixed(1) + ' ' + y(p.lp).toFixed(1)).join(' ') + '" fill="none" stroke="' + o.color + '" stroke-width="2.4" stroke-dasharray="7 6"/>';
     const e = t.proj[t.proj.length - 1];
-    s += '<circle cx="' + xp(t.G) + '" cy="' + y(e.lp) + '" r="6" fill="#06111f" stroke="' + o.color + '" stroke-width="2"/>';
+    s += '<circle cx="' + xp(t.G) + '" cy="' + y(e.lp) + '" r="6" fill="' + P.bg + '" stroke="' + o.color + '" stroke-width="2"/>';
     s += '<text x="' + (xp(t.G) - 12) + '" y="' + (y(e.lp) + (t.target === 0 ? -12 : 20)) + '" text-anchor="end" style="fill:' + o.color + ';font-weight:600">' + esc(o.end) + ', around ' + fmtDate(t.eta, true) + '</text>';
     for (let k = t.G / 4; k <= t.G; k += t.G / 4) s += '<text x="' + xp(k) + '" y="' + (H - 16) + '" text-anchor="middle">' + fmtDate(dAt(k), true) + '</text>';
   }
   s += '<path class="line' + (o.cls ? ' ' + o.cls : '') + '" pathLength="1" d="' + hist + '"/>';
-  if (o.dots) t.pts.forEach(p => { if (p.g) s += '<circle cx="' + xh(p.i).toFixed(1) + '" cy="' + y(p.lp).toFixed(1) + '" r="3.6" fill="' + (p.g.result === 'W' ? '#0AC8B9' : '#E84057') + '" stroke="#06111f" stroke-width="1.2"/>'; });
+  if (o.dots) t.pts.forEach(p => { if (p.g) s += '<circle cx="' + xh(p.i).toFixed(1) + '" cy="' + y(p.lp).toFixed(1) + '" r="3.6" fill="' + (p.g.result === 'W' ? P.teal : P.red) + '" stroke="' + P.bg + '" stroke-width="1.2"/>'; });
   for (let i = 5; i < n; i += 5) s += '<text x="' + xh(i) + '" y="' + (H - 16) + '" text-anchor="middle">Game ' + i + '</text>';
-  s += '<text x="' + xh(n) + '" y="' + (H - 16) + '" text-anchor="middle" style="fill:#CDBE91">Now</text>';
-  s += '<line id="' + id + '-guide" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '" stroke="#C8AA6E" stroke-opacity=".5" style="display:none"/>';
+  s += '<text x="' + xh(n) + '" y="' + (H - 16) + '" text-anchor="middle" style="fill:var(--ink-hi)">Now</text>';
+  s += '<line id="' + id + '-guide" x1="0" x2="0" y1="' + pt + '" y2="' + (H - pb) + '" stroke="' + P.gold + '" stroke-opacity=".5" style="display:none"/>';
   s += '<rect id="' + id + '-hit" x="' + pl + '" y="' + pt + '" width="' + (W - pl - pr) + '" height="' + (H - pt - pb) + '" fill="transparent"/></svg><div class="tip" id="' + id + '-tip"></div>';
   $(o.wrapId).innerHTML = s;
 
@@ -777,28 +974,33 @@ function renderTrend(t, o) {
 }
 
 function renderClimb(t) {
-  const lab = lp => esc(rankOf(lp, CFG).label), n = t.pts.length - 1;
+  const dark = isDark(), lab = lp => esc(rankOf(lp, CFG).label), n = t.pts.length - 1;
+  const gr = rankOf(t.target, CFG), goal = gr.tier + (gr.div ? ' ' + gr.div : '');
+  const wl = r => dark ? (r === 'W' ? 'survived' : 'died') : (r === 'W' ? 'win' : 'loss');
+  const bandName = dark ? 'Duo with ilikecrabs' : 'Crab season';
   renderTrend(t, {
-    id: 'climb', wrapId: 'chartWrap', color: '#C8AA6E', dots: true,
-    band: 'Crab season', bench: 'ilikecrabs benched', end: 'Challenger',
-    aria: 'Line chart of your LP. It drifts down during the games with ilikecrabs, climbs once you queue solo, and is projected to reach Challenger around ' + fmtDate(t.eta),
+    id: 'climb', wrapId: 'chartWrap', color: PAL[MODE].gold, dots: true,
+    band: bandName, bench: dark ? 'Today' : 'ilikecrabs benched', end: dark ? goal : 'Challenger',
+    aria: dark
+      ? 'Line chart of your LP from your real wins and losses, projected to level off around ' + goal + ' near ' + fmtDate(t.eta)
+      : 'Line chart of your LP. It drifts down during the games with ilikecrabs, climbs once you queue solo, and is projected to reach Challenger around ' + fmtDate(t.eta),
     tipHist: (p, i) => p.g
-      ? '<b>Game ' + i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + esc(p.g.champ) + ', ' + (p.g.result === 'W' ? 'win' : 'loss') + ', ' + p.g.k + '/' + p.g.d + '/' + p.g.a + '<br>' + lab(p.lp) + (p.ses ? '<br><b style="color:#F08A97">Crab season</b>' : '')
+      ? '<b>Game ' + i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + esc(p.g.champ) + ', ' + wl(p.g.result) + ', ' + p.g.k + '/' + p.g.d + '/' + p.g.a + '<br>' + lab(p.lp) + (p.ses ? '<br><b style="color:var(--rose)">' + bandName + '</b>' : '')
       : '<b>Start</b><br>' + lab(p.lp),
     tipProj: (p, k, d) => '<b>Projected</b>, around ' + fmtDate(d, true) + '<br>' + lab(p.lp)
   });
-  $('climbSub').textContent = rankOf(t.startLP, CFG).label + ' to ' + rankOf(t.nowLP, CFG).label + ' over ' + n + ' games';
+  $('climbSub').textContent = rankOf(t.startLP, CFG).label + ' to ' + rankOf(t.nowLP, CFG).label + ' over ' + n + ' games' + (dark ? ', LP modeled from your real wins and losses' : '');
 }
 
 function renderDerank(t) {
   const lab = lp => esc(rankOf(lp, CFG).label), n = t.pts.length - 1;
   const peak = Math.max.apply(null, t.pts.map(p => p.lp));
   renderTrend(t, {
-    id: 'derank', wrapId: 'derankWrap', color: '#E84057', cls: 'red', dots: false,
+    id: 'derank', wrapId: 'derankWrap', color: PAL[MODE].red, cls: 'red', dots: false,
     band: 'Carry sessions', bench: 'Katoami stops carrying', end: 'Iron IV',
     aria: 'Line chart of ilikecrabs LP. It rises while Katoami carries, drops once the carrying stops, and is projected to reach Iron IV around ' + fmtDate(t.eta),
     tipHist: (p, i) => p.g
-      ? '<b>Game ' + i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + lab(p.lp) + '<br>' + (p.ses ? '<b style="color:#F08A97">Being carried</b>' : 'Playing alone')
+      ? '<b>Game ' + i + '</b>, ' + fmtDate(p.g.dateObj, true) + '<br>' + lab(p.lp) + '<br>' + (p.ses ? '<b style="color:var(--rose)">Being carried</b>' : 'Playing alone')
       : '<b>Start</b><br>' + lab(p.lp),
     tipProj: (p, k, d) => '<b>Projected</b>, around ' + fmtDate(d, true) + '<br>' + lab(p.lp)
   });
@@ -809,13 +1011,28 @@ function renderDerank(t) {
 }
 
 function renderSplit(S) {
+  const dark = isDark();
   const row = (label, r, cls) => '<div class="bar-row"><div class="top"><span class="who" style="color:var(--gold-hi)">' + label + '</span><span class="num" style="font-size:18px">' + r.w + '-' + r.l + ', ' + pctStr(r.wr) + '</span></div><div class="track"><div class="fill ' + cls + '" style="width:' + Math.max(2, r.wr) + '%"></div></div></div>';
   $('splitBars').innerHTML = row('ilikecrabs not in your lobby', S.noJ, 'good') + row('ilikecrabs in your lobby', S.withJ, 'bad');
-  $('splitNote').textContent = S.withJ.n && S.noJ.n
-    ? 'When ilikecrabs joins your lobby, your win rate moves ' + Math.abs(Math.round(S.swing)) + ' points in the wrong direction. Correlation, causation, whatever.'
-    : '';
+  let note = '';
+  if (S.withJ.n && S.noJ.n) {
+    const mv = Math.abs(Math.round(S.swing));
+    note = dark
+      ? 'When ilikecrabs joins your lobby, your win rate moves ' + mv + ' points ' + (S.swing >= 0 ? 'up. The first page did not mention it.' : 'down. The first page was onto something.')
+      : 'When ilikecrabs joins your lobby, your win rate moves ' + mv + ' points in the wrong direction. Correlation, causation, whatever.';
+  }
+  $('splitNote').textContent = note;
 }
 function renderAwards(S) {
+  if (isDark()) {
+    const T = DS.dark.awards;
+    $('awards').innerHTML =
+      '<span class="h">Top damage</span><span class="who">Katoami</span><span class="n g">' + T.dmgHer + '</span>' +
+      '<span></span><span class="who">ilikecrabs</span><span class="n z">' + T.dmgJ + '</span>' +
+      '<span class="h">Most deaths</span><span class="who">Katoami</span><span class="n r">' + T.deathsHer + '</span>' +
+      '<span></span><span class="who">ilikecrabs</span><span class="n r">' + T.deathsJ + '</span>';
+    return;
+  }
   $('awards').innerHTML =
     '<span class="h">MVP</span><span class="who">Katoami</span><span class="n g">' + S.mvpHer + '</span>' +
     '<span></span><span class="who">ilikecrabs</span><span class="n z">' + S.mvpJ + '</span>' +
@@ -823,36 +1040,65 @@ function renderAwards(S) {
     '<span></span><span class="who">Katoami</span><span class="n z">' + S.intHer + '</span>';
 }
 function renderFlex(S) {
-  const list = S.off.slice().sort((a, b) => b.dmg - a.dmg).slice(0, 6);
-  $('flexSub').textContent = S.off.length ? S.off.length + ' ' + plural(S.off.length, 'game', 'games') + ' off your main role, most damage in the lobby in ' + S.offTop : '';
+  const dark = isDark();
+  const list = dark
+    ? GAMES.slice().sort((a, b) => (b.d - a.d) || (b.dateObj - a.dateObj)).slice(0, 6)
+    : S.off.slice().sort((a, b) => b.dmg - a.dmg).slice(0, 6);
+  $('flexSub').textContent = dark ? 'Your six highest death counts' : (S.off.length ? S.off.length + ' ' + plural(S.off.length, 'game', 'games') + ' off your main role, most damage in the lobby in ' + S.offTop : '');
+  const line2 = g => {
+    if (!dark) return fmt(g.dmg) + ' damage' + (topDamage(g, PBG) ? ', top of the lobby' : '');
+    const c = causeOfDeath(g, PBG);
+    return g.result === 'L' ? (c ? 'Cause of death: ' + c : fmt(g.dmg) + ' damage') : 'Survived anyway, with ' + fmt(g.dmg) + ' damage';
+  };
   $('flexGrid').innerHTML = list.length ? list.map(g =>
-    '<a class="fcard jump" href="#log" data-i="' + GAMES.indexOf(g) + '"><div class="top"><span class="champ">' + esc(g.champ) + '</span><span class="pill ' + esc(g.result) + '">' + (g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
+    '<a class="fcard jump" href="#log" data-i="' + GAMES.indexOf(g) + '"><div class="top"><span class="champ">' + esc(g.champ) + '</span><span class="pill ' + esc(g.result) + '">' + resWord(g.result) + '</span></div>' +
     '<div class="meta">' + esc(ROLE_NAME[g.role] || g.role) + ', ' + fmtDate(g.dateObj, true) + '</div>' +
     '<div class="big">' + g.k + ' / ' + g.d + ' / ' + g.a + '</div>' +
-    '<div class="line2">' + fmt(g.dmg) + ' damage' + (topDamage(g, PBG) ? ', top of the lobby' : '') + '</div><div class="go">View this game</div></a>'
+    '<div class="line2">' + esc(line2(g)) + '</div><div class="go">View this game</div></a>'
   ).join('') : '<p class="empty">No off-role games yet.</p>';
 }
 
 function renderShame(list) {
   const sec = $('shameSection');
-  if (!list.length) { sec.hidden = true; return; }
+  sec.hidden = !list.length;
+  if (!list.length) return;
+  const cls = isDark() ? 'fcard' : 'fcard bad';
   $('shameGrid').innerHTML = list.map(x =>
-    '<a class="fcard bad jump" href="#log" data-i="' + GAMES.indexOf(x.g) + '"><div class="cat">' + esc(x.cat) + '</div>' +
-    '<div class="top"><span class="champ">' + esc(x.g.jChamp) + '</span><span class="pill ' + esc(x.g.result) + '">' + (x.g.result === 'W' ? 'Win' : 'Loss') + '</span></div>' +
+    '<a class="' + cls + ' jump" href="#log" data-i="' + GAMES.indexOf(x.g) + '"><div class="cat">' + esc(x.cat) + '</div>' +
+    '<div class="top"><span class="champ">' + esc(x.g.jChamp) + '</span><span class="pill ' + esc(x.g.result) + '">' + resWord(x.g.result) + '</span></div>' +
     '<div class="meta">' + fmtDate(x.g.dateObj, true) + '</div>' +
     '<div class="big">' + esc(x.big) + '</div>' +
     '<div class="line2">' + esc(x.line) + '</div><div class="go">View this game</div></a>'
   ).join('');
 }
 
+// Dark side only: the rest of the lobby, in numbers.
+function renderExhibit(S) {
+  const rows = [['You', S.avgD, 'good']];
+  if (S.withJ.n) rows.push(['ilikecrabs', S.jDeaths, 'bad']);
+  rows.push(['Your other teammates', S.allyDeaths, 'bad']);
+  const max = Math.max.apply(null, rows.map(r => r[1]).concat([1]));
+  $('derankWrap').innerHTML = '<div class="bars">' + rows.map(r =>
+    '<div class="bar-row"><div class="top"><span class="who" style="color:var(--gold-hi)">' + r[0] + '</span><span class="num" style="font-size:18px">' + f1(r[1]) + '</span></div><div class="track"><div class="fill ' + r[2] + '" style="width:' + Math.max(2, r[1] / max * 100) + '%"></div></div></div>'
+  ).join('') + '</div>';
+  $('derankSub').textContent = 'Average deaths per game';
+  $('derankText').innerHTML = S.withJ.n && S.noJ.n
+    ? 'With ilikecrabs in your lobby you win <b>' + pctStr(S.withJ.wr) + '</b>. Without him, <b>' + pctStr(S.noJ.wr) + '</b>. In those games he averages ' + f1(S.jKills) + ' kills and ' + f1(S.jDeaths) + ' deaths. ' + (S.swing >= 0 ? 'The first page did not mention any of this.' : 'The first page was onto something.')
+    : 'Not enough games on both sides to hold a trial.';
+}
+
 const ORDER = r => { const i = ROLE_ORDER.indexOf(r); return i < 0 ? 9 : i; };
 function playersTable(ps, g, title) {
   if (!ps.length) return '';
+  const dark = isDark(), aw = awardsFor(g, PBG);
   const maxD = Math.max.apply(null, (PBG[g.id] || []).map(p => num(p.damage)).concat([1]));
   const rows = ps.slice().sort((a, b) => ORDER(a.role) - ORDER(b.role)).map(p => {
     const her = p.is_her === 'Y', you = p.is_you === 'Y';
     const name = her ? 'You' : you ? 'ilikecrabs' : (p.side_vs_her === 'ally' ? 'Teammate' : 'Opponent');
-    const tag = her && g.mvp === 'her' ? '<span class="badge mvp">MVP</span>' : you && g.inter === 'jungle' ? '<span class="badge int">INT</span>' : '';
+    const me = her ? 'her' : you ? 'you' : '';
+    const tag = dark
+      ? (me && aw.dmg === me ? '<span class="badge mvp">TOP DMG</span>' : '') + (me && aw.deaths === me ? '<span class="badge int">MOST DEATHS</span>' : '')
+      : (her && g.mvp === 'her' ? '<span class="badge mvp">MVP</span>' : you && g.inter === 'jungle' ? '<span class="badge int">INT</span>' : '');
     return '<tr class="' + (her ? 'her' : you ? 'you' : '') + '"><td>' + esc(p.champ) + '</td><td>' + esc(ROLE_NAME[p.role] || '') + '</td><td>' + name + tag + '</td>' +
       '<td class="n">' + num(p.kills) + ' / ' + num(p.deaths) + ' / ' + num(p.assists) + '</td><td class="n">' + num(p.cs) + '</td>' +
       '<td class="n"><span class="dbar" style="width:' + Math.round(num(p.damage) / maxD * 70) + 'px"></span>' + fmt(num(p.damage)) + '</td><td class="n">' + num(p.vision_score) + '</td></tr>';
@@ -860,35 +1106,48 @@ function playersTable(ps, g, title) {
   return '<div><h3>' + title + '</h3><div class="tbl-wrap"><table class="pt"><thead><tr><th>Champion</th><th>Role</th><th>Player</th><th class="n">K / D / A</th><th class="n">CS</th><th class="n">Damage</th><th class="n">Vision</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 }
 function detailHTML(g, i) {
+  const dark = isDark();
   const ps = PBG[g.id] || [];
   const ally = ps.filter(p => p.side_vs_her === 'ally'), enemy = ps.filter(p => p.side_vs_her !== 'ally');
-  const winTeam = g.result === 'W';
-  return '<div class="detail-in"><p class="hl">' + esc(highlightFor(g, PBG, i)) + '</p>' +
-    (g.result === 'L' && g.cause ? '<p class="cause">Cause of loss: ' + (STATS && STATS.massive.has(g.id) && /jungle/i.test(g.cause) ? '<b>MASSIVE jungle diff</b>' : esc(g.cause)) + '</p>' : '') +
+  const winTeam = g.result === 'W', yes = dark ? 'survived' : 'win', no = dark ? 'died' : 'loss';
+  let cause = '';
+  if (g.result === 'L') {
+    if (dark) { const c = causeOfDeath(g, PBG); if (c) cause = '<p class="cause">Cause of death: ' + esc(c) + '</p>'; }
+    else if (g.cause) cause = '<p class="cause">Cause of loss: ' + (STATS && STATS.massive.has(g.id) && /jungle/i.test(g.cause) ? '<b>MASSIVE jungle diff</b>' : esc(g.cause)) + '</p>';
+  }
+  return '<div class="detail-in"><p class="hl">' + esc(dark ? highlightDark(g, PBG, i) : highlightFor(g, PBG, i)) + '</p>' + cause +
     '<p class="sub">' + g.len + ' minutes, patch ' + esc(g.patch || '') + '</p>' +
-    (ps.length ? '<div class="teams">' + playersTable(ally, g, 'Your team (' + (winTeam ? 'win' : 'loss') + ')') + playersTable(enemy, g, 'Enemy team (' + (winTeam ? 'loss' : 'win') + ')') + '</div>' : '') +
+    (ps.length ? '<div class="teams">' + playersTable(ally, g, 'Your team (' + (winTeam ? yes : no) + ')') + playersTable(enemy, g, 'Enemy team (' + (winTeam ? no : yes) + ')') + '</div>' : '') +
     '</div>';
 }
 
 const FILTERS = {
-  all: ['All games', () => true],
-  win: ['Wins', g => g.result === 'W'],
-  loss: ['Losses', g => g.result === 'L'],
-  noj: ['Without ilikecrabs', g => g.withJ !== 'Y'],
-  withj: ['With ilikecrabs', g => g.withJ === 'Y'],
-  off: ['Off-role', g => g.offRole === 'Y']
+  all: ['All games', 'All games', () => true],
+  win: ['Wins', 'Survived', g => g.result === 'W'],
+  loss: ['Losses', 'Died', g => g.result === 'L'],
+  noj: ['Without ilikecrabs', 'Without ilikecrabs', g => g.withJ !== 'Y'],
+  withj: ['With ilikecrabs', 'With ilikecrabs', g => g.withJ === 'Y'],
+  off: ['Off-role', 'Off-role', g => g.offRole === 'Y']
 };
 function renderChips() {
-  $('chips').innerHTML = Object.keys(FILTERS).map(k => '<button class="chip" type="button" data-f="' + k + '" aria-pressed="' + (k === FILTER) + '">' + FILTERS[k][0] + '</button>').join('');
+  $('chips').innerHTML = Object.keys(FILTERS).map(k => '<button class="chip" type="button" data-f="' + k + '" aria-pressed="' + (k === FILTER) + '">' + FILTERS[k][isDark() ? 1 : 0] + '</button>').join('');
 }
 function renderLog() {
-  const list = GAMES.filter(FILTERS[FILTER][1]).slice().reverse();
+  const dark = isDark();
+  const list = GAMES.filter(FILTERS[FILTER][2]).slice().reverse();
   if (!list.length) { $('logBody').innerHTML = '<tr><td colspan="9" class="empty">No games match that filter.</td></tr>'; return; }
   $('logBody').innerHTML = list.map(g => {
     const i = GAMES.indexOf(g);
-    const aw = (g.mvp === 'her' ? '<span class="badge mvp" style="margin-left:0">MVP Katoami</span>' : '') + (g.inter === 'jungle' ? '<span class="badge int">INT ilikecrabs</span>' : '');
+    let aw;
+    if (dark) {
+      const o = awardsFor(g, PBG);
+      aw = (o.dmg === 'her' ? '<span class="badge mvp" style="margin-left:0">TOP DMG Katoami</span>' : '') + (o.dmg === 'you' ? '<span class="badge mvp">TOP DMG ilikecrabs</span>' : '') +
+        (o.deaths === 'her' ? '<span class="badge int">MOST DEATHS Katoami</span>' : '') + (o.deaths === 'you' ? '<span class="badge int">MOST DEATHS ilikecrabs</span>' : '');
+    } else {
+      aw = (g.mvp === 'her' ? '<span class="badge mvp" style="margin-left:0">MVP Katoami</span>' : '') + (g.inter === 'jungle' ? '<span class="badge int">INT ilikecrabs</span>' : '');
+    }
     return '<tr class="row" data-i="' + i + '"><td>' + fmtDate(g.dateObj, true) + '</td>' +
-      '<td><span class="pill ' + esc(g.result) + '">' + (g.result === 'W' ? 'Win' : 'Loss') + '</span></td>' +
+      '<td><span class="pill ' + esc(g.result) + '">' + resWord(g.result) + '</span></td>' +
       '<td>' + esc(g.champ) + (g.role ? ' <span class="sub">' + esc(ROLE_NAME[g.role] || g.role) + '</span>' : '') + (g.offRole === 'Y' ? '<span class="badge flex">Flex</span>' : '') + '</td>' +
       '<td class="n">' + g.k + ' / ' + g.d + ' / ' + g.a + '</td><td class="n">' + g.cs + '</td><td class="n">' + fmt(g.dmg) + '</td><td class="n">' + g.kp + '%</td>' +
       '<td>' + aw + '</td><td><button class="tog" type="button" aria-expanded="false" aria-label="Show game details">+</button></td></tr>';
@@ -954,8 +1213,110 @@ function wire() {
     'Still reviewing. Your first application was a feeding game.',
     'Applications are closed. The position is, for now, held by ilikecrabs.'
   ];
+  const candles = [
+    'A candle is lit. It is for the made-up stats.',
+    'Another candle. The fountain is supplying these for free.',
+    'That is enough candles. Hit the hexagon and go back to winning.'
+  ];
   let m = 0;
-  $('apply').addEventListener('click', () => { $('applyMsg').textContent = msgs[m % msgs.length]; m++; });
+  $('apply').addEventListener('click', () => { $('applyMsg').textContent = (isDark() ? candles : msgs)[m % 3]; m++; });
+  $('skull').addEventListener('click', swap);
+}
+
+const TXT = {
+  light: {
+    brand: 'Katoami', tag: 'Your ranked season, reviewed',
+    'nav-overview': 'Overview', 'nav-files': 'The ilikecrabs files', 'nav-log': 'Game log',
+    'h-climb': 'The climb',
+    climbLegend: '<span class="w">Win</span><span class="l">Loss</span><span class="band">Crab season (ilikecrabs in the lobby)</span><span class="p">Projection once ilikecrabs is benched</span>',
+    'h-good': "What's going well", 'h-flex': 'Flex pick hall of fame',
+    'h-bad': 'The ilikecrabs report', badSub: 'A recurring issue in your lobbies',
+    derankLegend: '<span class="band">Carry sessions (Katoami in the lobby)</span><span class="pr">Projection once the carrying stops</span>',
+    'h-shame': 'Hall of shame', shameSub: 'ilikecrabs#NA1, personal worsts',
+    'h-split': 'Win rate by lobby', 'h-awards': 'Awards', awardsSub: 'Across every game',
+    'h-role': 'Open position: jungle',
+    roleP: "You're carrying at a Challenger pace and deserve a jungler who can keep up.",
+    roleList: '<li>Knows where Baron is, and when it spawns</li><li>Places at least one ward per game, as a lifestyle choice</li><li>Understands that you are the win condition</li><li>Average deaths under 10 (negotiable, but not by much)</li>',
+    roleSub: 'Current holder: ilikecrabs#NA1, on a performance improvement plan effective immediately.',
+    apply: 'Apply for the role', 'h-log': 'Game log',
+    footA: '<b>Stats adjusted for ilikecrabs-related negligence.</b> The numbers in here started as your real match data, then got a generous touch-up. Your real win rate is a different conversation.'
+  },
+  dark: {
+    brand: 'Katoami, unfiltered', tag: 'Here lie the numbers we made up',
+    'nav-overview': 'The wake', 'nav-files': 'The autopsy', 'nav-log': 'The cemetery',
+    'h-climb': 'The real climb',
+    climbLegend: '<span class="w">Survived</span><span class="l">Died</span><span class="band">Duo queue with ilikecrabs</span><span class="p">Projection at your real form</span>',
+    'h-good': 'Last rites: the real numbers', 'h-flex': 'Headstones: your most deaths',
+    'h-bad': 'The autopsy', badSub: 'Findings from the real data',
+    derankLegend: '',
+    'h-shame': "Mausoleum: ilikecrabs's best games", shameSub: 'ilikecrabs#NA1, personal bests',
+    'h-split': 'Win rate by lobby, uncensored', 'h-awards': 'Last words', awardsSub: 'Counted from the real scoreboards',
+    'h-role': 'Closing arguments',
+    roleP: 'The first page was a bit. This one is the receipts.',
+    roleList: '<li>Everything on the first page was a gift</li><li>Everything on this page is the actual scoreboard</li><li>Both pages exist because you are fun to queue with</li><li>ilikecrabs would still like the job (see the autopsy)</li>',
+    roleSub: 'Current holder: ilikecrabs#NA1, pending the verdict above.',
+    apply: 'Light a candle', 'h-log': 'The cemetery',
+    footA: '<b>Nothing on this page was adjusted.</b> These are the real numbers from your real games, read from the same sheet before the touch-up. Handle with care.'
+  }
+};
+function applyStatic() {
+  const t = TXT[MODE];
+  Object.keys(t).forEach(id => { const el = $(id); if (el) el.innerHTML = t[id]; });
+  document.title = isDark() ? 'Katoami: The Real Numbers' : 'Katoami: Ranked Review';
+  const sk = $('skull'), tip = isDark() ? 'Back to the flattering version' : 'See the real stats';
+  sk.dataset.tip = tip; sk.setAttribute('aria-label', tip);
+  $('applyMsg').textContent = '';
+}
+
+// Rebuild everything for the current mode. Open game rows and the log filter survive the swap.
+function renderAll() {
+  const openIds = Array.prototype.map.call(document.querySelectorAll('#logBody tr.row.open'), tr => GAMES[+tr.dataset.i] && GAMES[+tr.dataset.i].id).filter(Boolean);
+  const d = DS[MODE], dark = isDark();
+  GAMES = d.games; PBG = d.pbg; STATS = d.stats;
+  document.body.classList.toggle('dark', dark);
+  applyStatic();
+  const t = dark ? d.real : d.her;
+  renderHero(t); renderNote(); renderKPIs(STATS); renderClimb(t);
+  const ins = dark ? buildInsightsDark(STATS, d.awards) : buildInsights(STATS);
+  $('goodList').innerHTML = ins.good.map(x => '<li>' + x + '</li>').join('');
+  $('badList').innerHTML = ins.bad.map(x => '<li>' + x + '</li>').join('');
+  renderSplit(STATS); renderAwards(STATS); renderFlex(STATS);
+  if (dark) renderExhibit(STATS); else renderDerank(d.him);
+  renderShame(dark ? buildBest(GAMES) : buildShame(GAMES, PBG));
+  renderChips(); renderLog();
+  openIds.forEach(id => {
+    const i = GAMES.findIndex(g => g.id === id);
+    const tr = i < 0 ? null : document.querySelector('#logBody tr.row[data-i="' + i + '"]');
+    if (tr && !tr.classList.contains('open')) toggleRow(tr);
+  });
+  $('asof').textContent = 'Data through ' + fmtDate(GAMES[GAMES.length - 1].dateObj) + ', ' + GAMES.length + ' ranked games';
+  spy();
+}
+
+// The skull: a circle of the other page spreads out from the button and covers everything, open games included.
+let swapping = false;
+function swap() {
+  if (swapping || !DS.dark) return;
+  swapping = true;
+  $('skull').blur();
+  const next = isDark() ? 'light' : 'dark';
+  const r = $('skull').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const done = () => { swapping = false; };
+  const apply = () => { MODE = next; renderAll(); };
+  if (document.startViewTransition && !calm) {
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => {
+      const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.documentElement.animate(
+        { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 800, easing: 'cubic-bezier(.5,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
+    vt.finished.then(done, done);
+  } else if (!calm) {
+    const app = $('app'); app.style.transition = 'opacity .22s'; app.style.opacity = '0';
+    setTimeout(() => { apply(); app.style.opacity = '1'; setTimeout(() => { app.style.transition = ''; done(); }, 240); }, 230);
+  } else { apply(); done(); }
 }
 
 async function get(url) {
@@ -963,25 +1324,25 @@ async function get(url) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.text();
 }
+function buildSet(gt, pt, real) {
+  const games = buildGames(toObjects(gt)), pbg = buildPlayers(toObjects(pt));
+  if (!games.length) throw new Error('No games found in the sheet');
+  const sessions = findSessions(games, CFG.SESSION_GAP, CFG.SESSION_DAYS), now = new Date();
+  const s = { games, pbg, stats: computeStats(games, pbg), sessions };
+  if (real) { s.real = buildTrendReal(games, sessions, CFG, now); s.awards = teamAwards(games, pbg); }
+  else { s.her = buildTrend(games, sessions, 'HER', CFG, now); s.him = buildTrend(games, sessions, 'YOU', CFG, now); }
+  return s;
+}
 (async function main() {
+  // the other page loads quietly in the background; the skull only shows up once it is ready
+  Promise.all([get(CFG.RAW_GAMES_CSV), get(CFG.RAW_PLAYERS_CSV)])
+    .then(r => { DS.dark = buildSet(r[0], r[1], true); $('skull').hidden = false; })
+    .catch(() => {});
   try {
-    const [gt, pt] = await Promise.all([get(CFG.GAMES_CSV), get(CFG.PLAYERS_CSV)]);
-    GAMES = buildGames(toObjects(gt));
-    PBG = buildPlayers(toObjects(pt));
-    if (!GAMES.length) throw new Error('No games found in the sheet');
-    STATS = computeStats(GAMES, PBG);
-    const sessions = findSessions(GAMES, CFG.SESSION_GAP, CFG.SESSION_DAYS);
-    const her = buildTrend(GAMES, sessions, 'HER', CFG, new Date());
-    const him = buildTrend(GAMES, sessions, 'YOU', CFG, new Date());
-    const ins = buildInsights(STATS);
-    renderHero(her); renderNote(); renderKPIs(STATS); renderClimb(her);
-    $('goodList').innerHTML = ins.good.map(t => '<li>' + t + '</li>').join('');
-    $('badList').innerHTML = ins.bad.map(t => '<li>' + t + '</li>').join('');
-    renderSplit(STATS); renderAwards(STATS); renderFlex(STATS);
-    renderDerank(him);
-    renderShame(buildShame(GAMES, PBG));
-    renderChips(); renderLog(); wire();
-    $('asof').textContent = 'Data through ' + fmtDate(GAMES[GAMES.length - 1].dateObj) + ', ' + GAMES.length + ' ranked games';
+    const r = await Promise.all([get(CFG.GAMES_CSV), get(CFG.PLAYERS_CSV)]);
+    DS.light = buildSet(r[0], r[1], false);
+    wire();
+    renderAll();
     $('status').remove();
     $('app').hidden = false;
     spy();
